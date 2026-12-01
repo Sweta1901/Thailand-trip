@@ -446,15 +446,24 @@
 
   /* Timeline Events */
   .events-list { padding: 0.5rem 0.65rem; }
-  .event-item {
+  details.event-item {
+    display: block;
     padding: 0.8rem 0.65rem;
     border-bottom: 1px solid #F1F5F9;
     border-radius: 1rem;
     cursor: pointer;
     transition: background 0.15s;
   }
-  .event-item:last-child { border-bottom: none; }
-  .event-item:hover { background: rgba(245, 239, 228, 0.65); }
+  details.event-item:last-child { border-bottom: none; }
+  details.event-item:hover { background: rgba(245, 239, 228, 0.65); }
+  details.event-item > summary {
+    list-style: none;
+    outline: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  details.event-item > summary::-webkit-details-marker { display: none; }
+  details.event-item[open] .chevron { transform: rotate(180deg); color: var(--teal-deep) !important; }
   .event-row { display: flex; align-items: flex-start; gap: 0.75rem; }
   .time-pill {
     flex-shrink: 0;
@@ -470,16 +479,7 @@
   .event-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem; }
   .event-title { margin: 0; font-size: 0.98rem; font-weight: 700; color: var(--slate-rich); line-height: 1.35; }
   .event-summary { margin: 0.28rem 0 0; font-size: 0.86rem; color: var(--slate-muted); line-height: 1.48; }
-  .event-tag {
-    display: inline-block;
-    margin-top: 0.45rem;
-    font-size: 0.72rem;
-    font-weight: 800;
-    padding: 0.24rem 0.6rem;
-    border-radius: 0.5rem;
-  }
-  .tag-teal { background: var(--teal-light); color: var(--teal-deep); }
-  .tag-coral { background: var(--coral-light); color: var(--coral); }
+  .chevron { display: inline-block; transition: transform 0.2s ease; }
   .tag-gold { background: var(--marigold-light); color: #92400E; }
   .tag-green { background: #DCFCE7; color: #166534; }
   .tag-purple { background: #F3E8FF; color: #6B21A8; }
@@ -1116,48 +1116,39 @@
 
   <script>
     // =========================================================================
-    // 1. AUTOMATIC OFFLINE CACHING (SERVICE WORKER)
-    // Once opened once on Wi-Fi, the entire webpage loads offline in Thailand!
+    // 1. BULLETPROOF OFFLINE STORAGE & ONE-TAP DOWNLOAD
+    // Saves the clean page HTML into localStorage + supports offline file save
     // =========================================================================
-    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-      const swCode = `
-        const CACHE_NAME = 'sawasdee-thailand-offline-v1';
-        self.addEventListener('install', (event) => {
-          self.skipWaiting();
-          event.waitUntil(
-            caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', 'index.html']).catch(() => {}))
-          );
-        });
-        self.addEventListener('activate', (event) => {
-          event.waitUntil(self.clients.claim());
-        });
-        self.addEventListener('fetch', (event) => {
-          event.respondWith(
-            caches.match(event.request).then((cached) => {
-              const networkFetch = fetch(event.request).then((response) => {
-                if (response && response.status === 200) {
-                  const copy = response.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-                }
-                return response;
-              }).catch(() => cached);
-              return cached || networkFetch;
-            })
-          );
-        });
-      `;
-      try {
-        const blob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(blob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
-      } catch (e) {}
-    }
+    const INITIAL_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
-    // One-Tap "Save Offline Copy" Button for Phone Downloads / Files
+    try {
+      localStorage.setItem('sawasdee_thailand_cached_page_v2', INITIAL_HTML_SNAPSHOT);
+    } catch (e) {}
+
+    // Update online/offline badge dynamically
+    function updateConnectivityBadge() {
+      const badge = document.getElementById('offline-status-badge');
+      if (!badge) return;
+      if (navigator.onLine === false) {
+        badge.textContent = '✈ Offline Mode';
+        badge.style.background = '#FEF3C7';
+        badge.style.color = '#92400E';
+        badge.style.borderColor = '#FCD34D';
+      } else {
+        badge.textContent = '✓ Offline Ready';
+        badge.style.background = '#DCFCE7';
+        badge.style.color = '#166534';
+        badge.style.borderColor = '#86EFAC';
+      }
+    }
+    window.addEventListener('online', updateConnectivityBadge);
+    window.addEventListener('offline', updateConnectivityBadge);
+    updateConnectivityBadge();
+
+    // One-Tap "Save Offline Copy" Button (Uses clean un-mutated HTML snapshot)
     function downloadOfflineCopy() {
       try {
-        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const blob = new Blob([INITIAL_HTML_SNAPSHOT], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1165,10 +1156,10 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Saved offline file to your phone!');
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('✓ Saved! Open in Chrome or Safari anytime');
       } catch (e) {
-        showToast('Bookmark this page in Chrome/Safari for offline use!');
+        showToast('Tap browser menu → Add to Home Screen');
       }
     }
 
@@ -1508,8 +1499,8 @@
             : '';
 
           eventsHtml += `
-            <div onclick="toggleEventDetail(this)" class="event-item">
-              <div class="event-row">
+            <details class="event-item">
+              <summary class="event-row">
                 <span class="time-pill">${ev.time}</span>
                 <div class="event-body">
                   <div class="event-head">
@@ -1518,13 +1509,13 @@
                   </div>
                   <p class="event-summary">${ev.summary}</p>
                   ${badgeHtml}
-                  <div class="event-detail hidden">
-                    <div><strong style="color:#0F4C5C;">💡 Helpful Tip:</strong> ${ev.detail}</div>
-                    ${odiaBlockHtml}
-                  </div>
                 </div>
+              </summary>
+              <div class="event-detail" style="margin-left: 4.5rem;">
+                <div><strong style="color:#0F4C5C;">💡 Helpful Tip:</strong> ${ev.detail}</div>
+                ${odiaBlockHtml}
               </div>
-            </div>
+            </details>
           `;
         });
 
@@ -1562,10 +1553,11 @@
 
     function switchMainTab(tabId, btn) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('panel-' + tabId).classList.remove('hidden');
+      const targetPanel = document.getElementById('panel-' + tabId);
+      if (targetPanel) targetPanel.classList.remove('hidden');
 
       document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
     function filterByCity(city, btn) {

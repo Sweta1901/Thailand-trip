@@ -3,7 +3,7 @@
 // After that, everything opens from the phone's storage, even in airplane mode.
 // If you change index.html later, bump CACHE_VERSION so phones pick up the new copy.
 
-const CACHE_VERSION = 'thailand-trip-v3';
+const CACHE_VERSION = 'thailand-trip-v4';
 
 const LOCAL_FILES = [
   './',

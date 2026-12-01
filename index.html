@@ -3,204 +3,744 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sawasdee Thailand — Luxury Resort Mobile Companion</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<meta name="theme-color" content="#0F4C5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Sawasdee Thailand — Offline Resort Travel Companion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          tealDeep: '#0F4C5C',
-          tealLight: '#E6F2F5',
-          marigold: '#E39E21',
-          marigoldLight: '#FEF6E6',
-          coral: '#E06D53',
-          coralLight: '#FDECE8',
-          sand: '#FDFBF7',
-          sandWarm: '#F5EFE4',
-          slateRich: '#1E293B',
-        },
-        fontFamily: {
-          serif: ['"Playfair Display"', 'Georgia', 'serif'],
-          sans: ['"Plus Jakarta Sans"', '"Noto Sans Oriya"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          odia: ['"Noto Sans Oriya"', 'sans-serif'],
-        }
-      }
-    }
-  }
-</script>
 <style>
+  /* ==========================================================================
+     100% SELF-CONTAINED OFFLINE CSS (Works with ZERO Internet / Airplane Mode)
+     ========================================================================== */
+  :root {
+    --teal-deep: #0F4C5C;
+    --teal-mid: #16657A;
+    --teal-light: #E6F2F5;
+    --marigold: #E39E21;
+    --marigold-light: #FEF6E6;
+    --coral: #E06D53;
+    --coral-light: #FDECE8;
+    --sand: #FDFBF7;
+    --sand-warm: #F5EFE4;
+    --slate-rich: #1E293B;
+    --slate-muted: #475569;
+    --slate-light: #64748B;
+    --border-soft: rgba(120, 53, 15, 0.12);
+    --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Oriya', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-odia: 'Noto Sans Oriya', 'Kalinga', sans-serif;
+  }
+
   * { box-sizing: border-box; }
   html {
     font-size: 16px;
     scroll-behavior: smooth;
   }
   html.large-text {
-    font-size: 18.5px;
+    font-size: 19px;
   }
   body {
-    background-color: #FDFBF7;
-    color: #1E293B;
-    font-family: 'Plus Jakarta Sans', 'Noto Sans Oriya', sans-serif;
     margin: 0;
     padding: 0;
+    background-color: var(--sand);
+    color: var(--slate-rich);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
 
-  /* Ambient Hero Sparkles & Float */
-  @keyframes floatSlow {
-    0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.65; }
-    50% { transform: translateY(-10px) rotate(8deg); opacity: 1; }
-  }
-  @keyframes shimmerPulse {
-    0%, 100% { opacity: 0.35; transform: scale(0.95); }
-    50% { opacity: 0.95; transform: scale(1.15); }
-  }
-  .animate-float {
-    animation: floatSlow 5.5s ease-in-out infinite;
-  }
-  .animate-sparkle {
-    animation: shimmerPulse 3.5s ease-in-out infinite;
-  }
-
-  /* Smooth Panel & Card Transitions */
-  @keyframes fadeSlideUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .panel-animate {
-    animation: fadeSlideUp 0.28s ease-out forwards;
-  }
-
-  /* Hide scrollbars cleanly */
+  /* Utility Classes */
+  .hidden { display: none !important; }
+  .font-serif { font-family: var(--font-serif); }
+  .font-odia { font-family: var(--font-odia); }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-  /* Boarding Pass Perforation Effect */
-  .ticket-divider {
+  /* Layout Container */
+  .app-shell {
+    max-width: 32rem;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: 5rem;
     position: relative;
+  }
+
+  /* Sticky Top Bar */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(253, 251, 247, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0.65rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .brand-dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--marigold);
+    animation: pulseDot 2s infinite;
+  }
+  .brand-title {
+    font-family: var(--font-serif);
+    font-weight: 800;
+    color: var(--teal-deep);
+    font-size: 1.05rem;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .offline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+    white-space: nowrap;
+  }
+  .font-btn {
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    border: 1.5px solid rgba(15, 76, 92, 0.28);
+    background: #ffffff;
+    color: var(--teal-deep);
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    transition: all 0.2s;
+  }
+  .font-btn:active { transform: scale(0.95); }
+
+  /* Offline Save Banner */
+  .offline-banner {
+    margin: 0.75rem 0.75rem 0;
+    background: linear-gradient(135deg, #E6F2F5 0%, #FEF6E6 100%);
+    border: 1px solid rgba(15, 76, 92, 0.2);
+    border-radius: 1.25rem;
+    padding: 0.85rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .offline-banner-text {
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--slate-rich);
+  }
+  .offline-banner-text strong { color: var(--teal-deep); }
+  .save-offline-btn {
+    shrink: 0;
+    flex-shrink: 0;
+    background: var(--teal-deep);
+    color: #ffffff;
+    border: none;
+    border-radius: 0.85rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(15, 76, 92, 0.25);
+    white-space: nowrap;
+  }
+  .save-offline-btn:active { transform: scale(0.96); }
+
+  /* Hero Section with Built-In Illustrated Resort Art + Optional Online Photo */
+  .hero-card {
+    position: relative;
+    margin: 0.75rem;
+    border-radius: 1.75rem;
+    overflow: hidden;
+    box-shadow: 0 12px 28px -6px rgba(15, 76, 92, 0.35);
+    background: linear-gradient(145deg, #093542 0%, #0F4C5C 48%, #B85D3B 100%);
+    min-height: 295px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .hero-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.75;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, #072630 12%, rgba(15, 76, 92, 0.72) 58%, rgba(0, 0, 0, 0.18) 100%);
+  }
+  .hero-lotus {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.1rem;
+    width: 2.8rem;
+    height: 2.8rem;
+    color: var(--marigold);
+    opacity: 0.9;
+    animation: floatSlow 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 1.4rem;
+    color: #ffffff;
+  }
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #FDE68A;
+    margin-bottom: 0.65rem;
+  }
+  .hero-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .hero-subtitle {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 500;
+  }
+  .route-box {
+    margin-top: 1.15rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .route-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #FDE68A;
+    margin-bottom: 0.5rem;
+  }
+  .route-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+  }
+  .route-btn {
+    text-align: left;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: 0.85rem;
+    padding: 0.55rem 0.6rem;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .route-btn:hover, .route-btn:active { background: rgba(255, 255, 255, 0.26); }
+  .route-days {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #FDE68A;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .route-city {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-top: 0.15rem;
+  }
+  .route-nights {
+    font-size: 0.68rem;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* Primary 4-Tab Navigation */
+  .nav-wrap { padding: 0 0.75rem; margin-top: 0.85rem; }
+  .nav-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+    background: var(--sand-warm);
+    padding: 0.35rem;
+    border-radius: 1.15rem;
+    border: 1px solid var(--border-soft);
+  }
+  .main-tab-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 0.2rem;
+    border-radius: 0.85rem;
+    font-size: 0.73rem;
+    font-weight: 800;
+    border: none;
+    background: transparent;
+    color: var(--slate-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .main-tab-btn svg { width: 1.2rem; height: 1.2rem; margin-bottom: 0.2rem; }
+  .main-tab-btn.active {
+    background: var(--teal-deep);
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(15, 76, 92, 0.25);
+  }
+
+  /* Tab Panels */
+  .tab-panel { padding: 0 0.75rem; margin-top: 0.9rem; animation: fadeSlideUp 0.25s ease-out; }
+
+  /* Horizontal Filter Bars */
+  .scroll-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    overflow-x: auto;
+    padding-bottom: 0.45rem;
+  }
+  .chip-btn {
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    border: 1px solid #E2E8F0;
+    background: #ffffff;
+    color: var(--slate-rich);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip-btn.active-coral {
+    background: var(--coral);
+    color: #ffffff;
+    border-color: var(--coral);
+    box-shadow: 0 2px 6px rgba(224, 109, 83, 0.3);
+  }
+  .day-pill {
+    padding: 0.45rem 0.8rem;
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1px solid #E2E8F0;
+    background: #ffffff;
+    color: var(--slate-rich);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .day-pill.active {
+    background: var(--teal-deep);
+    color: #ffffff;
+    border-color: var(--teal-deep);
+  }
+
+  /* Instruction Helper Banner */
+  .tap-hint {
+    font-size: 0.78rem;
+    color: var(--slate-muted);
+    margin: 0.35rem 0.2rem 0.85rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    line-height: 1.45;
+  }
+
+  /* Day Magazine Cards */
+  .day-cards-stack { display: flex; flex-direction: column; gap: 1.35rem; }
+  .day-card {
+    background: #ffffff;
+    border-radius: 1.65rem;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+  }
+  .day-banner {
+    position: relative;
+    height: 10.5rem;
+    overflow: hidden;
+  }
+  .bg-pattaya { background: linear-gradient(135deg, #0F4C5C 0%, #2A8C82 55%, #E39E21 100%); }
+  .bg-bangkok { background: linear-gradient(135deg, #1E293B 0%, #854D0E 55%, #E39E21 100%); }
+  .bg-phuket { background: linear-gradient(135deg, #0F4C5C 0%, #0369A1 55%, #38BDF8 100%); }
+  .day-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .day-banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, #082933 8%, rgba(8, 41, 51, 0.42) 55%, rgba(0,0,0,0.12) 100%);
+  }
+  .day-banner-top {
+    position: absolute;
+    top: 0.85rem;
+    left: 0.85rem;
+    right: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .badge-day {
+    background: rgba(255,255,255,0.95);
+    color: var(--teal-deep);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+  }
+  .badge-city {
+    background: rgba(15, 76, 92, 0.9);
+    color: #FDE68A;
+    border: 1px solid rgba(255,255,255,0.25);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+  }
+  .day-banner-bottom {
+    position: absolute;
+    bottom: 0.85rem;
+    left: 1rem;
+    right: 1rem;
+    color: #ffffff;
+  }
+  .day-vibe { font-size: 0.74rem; font-weight: 700; color: #FDE68A; margin-bottom: 0.15rem; }
+  .day-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  /* Timeline Events */
+  .events-list { padding: 0.5rem 0.65rem; }
+  .event-item {
+    padding: 0.8rem 0.65rem;
+    border-bottom: 1px solid #F1F5F9;
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .event-item:last-child { border-bottom: none; }
+  .event-item:hover { background: rgba(245, 239, 228, 0.65); }
+  .event-row { display: flex; align-items: flex-start; gap: 0.75rem; }
+  .time-pill {
+    flex-shrink: 0;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--teal-deep);
+    background: var(--teal-light);
+    padding: 0.28rem 0.55rem;
+    border-radius: 0.55rem;
+    white-space: nowrap;
+  }
+  .event-body { flex: 1; min-width: 0; }
+  .event-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem; }
+  .event-title { margin: 0; font-size: 0.98rem; font-weight: 700; color: var(--slate-rich); line-height: 1.35; }
+  .event-summary { margin: 0.28rem 0 0; font-size: 0.86rem; color: var(--slate-muted); line-height: 1.48; }
+  .event-tag {
+    display: inline-block;
+    margin-top: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.24rem 0.6rem;
+    border-radius: 0.5rem;
+  }
+  .tag-teal { background: var(--teal-light); color: var(--teal-deep); }
+  .tag-coral { background: var(--coral-light); color: var(--coral); }
+  .tag-gold { background: var(--marigold-light); color: #92400E; }
+  .tag-green { background: #DCFCE7; color: #166534; }
+  .tag-purple { background: #F3E8FF; color: #6B21A8; }
+  .tag-red { background: #FEE2E2; color: #991B1B; }
+
+  /* Bilingual Tip Drawer */
+  .event-detail {
+    margin-top: 0.65rem;
+    padding: 0.75rem;
+    border-radius: 0.85rem;
+    background: rgba(254, 246, 230, 0.88);
+    border: 1px dashed rgba(180, 83, 9, 0.28);
+    font-size: 0.8rem;
+    line-height: 1.52;
+    color: var(--slate-rich);
+  }
+  .odia-box {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(180, 83, 9, 0.15);
+    font-family: var(--font-odia);
+    color: #1E293B;
+  }
+  .odia-label {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--coral);
+    background: #ffffff;
+    padding: 0.1rem 0.45rem;
+    border-radius: 0.35rem;
+    margin-bottom: 0.2rem;
+  }
+  .overnight-bar {
+    background: var(--sand-warm);
+    padding: 0.75rem 1.15rem;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--teal-deep);
+  }
+
+  /* Generic Section Cards (Flights, Hotels, Dining, Kit) */
+  .sec-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--teal-deep);
+  }
+  .sec-sub { margin: 0.25rem 0 0; font-size: 0.84rem; color: var(--slate-muted); line-height: 1.45; }
+  .info-card {
+    background: #ffffff;
+    border-radius: 1.5rem;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+    margin-top: 0.9rem;
+  }
+  .card-banner-top {
+    padding: 0.65rem 1.1rem;
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+  .flight-body { padding: 1.1rem; }
+  .flight-route-row { display: flex; align-items: center; justify-content: space-between; }
+  .airport-code { font-size: 1.5rem; font-weight: 800; color: var(--slate-rich); }
+  .airport-city { font-size: 0.74rem; font-weight: 600; color: var(--slate-light); }
+  .flight-mid { flex: 1; padding: 0 0.85rem; text-align: center; }
+  .flight-no { font-size: 0.78rem; font-weight: 800; color: var(--coral); }
+  .flight-line {
+    margin: 0.35rem 0;
+    border-top: 2px dashed #CBD5E1;
+    position: relative;
+  }
+  .ticket-cut {
+    margin: 0.9rem 0;
     border-top: 2px dashed #CBD5E1;
   }
-  .ticket-divider::before,
-  .ticket-divider::after {
-    content: '';
-    position: absolute;
-    top: -11px;
-    width: 20px;
-    height: 20px;
-    border-radius: 9999px;
-    background-color: #FDFBF7;
-    border: 1px solid #E2E8F0;
+  .flight-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.78rem;
+    color: var(--slate-muted);
   }
-  .ticket-divider::before { left: -26px; }
-  .ticket-divider::after { right: -26px; }
+  .copy-btn {
+    flex-shrink: 0;
+    background: var(--teal-light);
+    color: var(--teal-deep);
+    border: none;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .copy-btn-solid {
+    flex-shrink: 0;
+    background: var(--teal-deep);
+    color: #ffffff;
+    border: none;
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
 
-  /* Rich Resort Fallbacks for Images */
-  .bg-fallback-hero { background: linear-gradient(135deg, #0F4C5C 0%, #1B6B7C 50%, #E06D53 100%); }
-  .bg-fallback-pattaya { background: linear-gradient(135deg, #0F4C5C 0%, #2A8C82 55%, #E39E21 100%); }
-  .bg-fallback-bangkok { background: linear-gradient(135deg, #1E293B 0%, #7C4D12 50%, #E39E21 100%); }
-  .bg-fallback-phuket { background: linear-gradient(135deg, #0F4C5C 0%, #0284C7 55%, #38BDF8 100%); }
+  /* Dining & Kit Lists */
+  .pad-card {
+    background: #ffffff;
+    border-radius: 1.5rem;
+    border: 1px solid #E2E8F0;
+    padding: 1.15rem;
+    margin-top: 0.9rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+  .dining-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid #F1F5F9;
+  }
+  .dining-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .phrase-box {
+    background: var(--sand-warm);
+    border: 1px solid var(--border-soft);
+    border-radius: 1rem;
+    padding: 0.85rem;
+    margin-top: 0.6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid #F1F5F9;
+    cursor: pointer;
+  }
+  .check-row:last-child { border-bottom: none; }
+  .check-row input { width: 1.2rem; height: 1.2rem; margin-top: 0.15rem; accent-color: var(--teal-deep); }
+  .done-text { text-decoration: line-through; opacity: 0.55; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    background: var(--teal-deep);
+    color: #ffffff;
+    padding: 0.7rem 1.2rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+
+  @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
-<body class="bg-sand text-slateRich">
+<body>
 
-  <!-- Toast Notification for Copy Actions -->
-  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-tealDeep text-white px-5 py-3 rounded-full shadow-xl text-sm font-bold flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
-    <svg class="w-4 h-4 text-marigold" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-    <span id="toast-msg">Copied to clipboard!</span>
-  </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">✓ Copied!</div>
 
-  <!-- Main Mobile Container -->
-  <div class="max-w-lg mx-auto min-h-screen pb-28 relative">
+  <div class="app-shell">
 
     <!-- Top Floating Utility Bar -->
-    <header class="sticky top-0 z-40 bg-sand/90 backdrop-blur-md border-b border-amber-900/10 px-4 py-2.5 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-marigold animate-pulse"></span>
-        <span class="font-serif font-bold text-tealDeep text-base tracking-tight">Sawasdee Thailand</span>
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Sawasdee Thailand</span>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="trip-status-pill" class="text-xs font-bold bg-marigoldLight text-amber-900 px-2.5 py-1 rounded-full border border-marigold/30">
-          04 – 10 Dec
+      <div class="top-actions">
+        <span id="offline-status-badge" class="offline-badge" title="Works without mobile data once opened">
+          ✓ Offline Ready
         </span>
-        <!-- Font Size Toggle for Parents -->
-        <button id="font-toggle-btn" onclick="toggleFontSize()" aria-label="Toggle Extra Large Text"
-          class="px-3 py-1.5 rounded-full text-xs font-extrabold border border-tealDeep/25 bg-white text-tealDeep hover:bg-tealDeep hover:text-white transition shadow-sm active:scale-95">
+        <button id="font-toggle-btn" onclick="toggleFontSize()" class="font-btn" aria-label="Increase Text Size">
           A / A+
         </button>
       </div>
     </header>
 
-    <!-- Full-Bleed Tropical Resort Hero Banner -->
-    <section class="relative mx-3 mt-3 rounded-3xl overflow-hidden shadow-xl bg-fallback-hero min-h-[290px] flex flex-col justify-end">
+    <!-- No-Data / Offline Access Strip for Parents -->
+    <div class="offline-banner">
+      <div class="offline-banner-text">
+        <strong>No Roaming Data Needed:</strong> Open once on Wi-Fi or save to your phone to view anytime in Thailand without internet!
+        <div class="font-odia" style="color:#0F4C5C; margin-top:2px;">ବିନା ଇଣ୍ଟରନେଟ୍‌ରେ ଦେଖିବା ପାଇଁ ଥରେ Wi-Fi ରେ ଖୋଲନ୍ତୁ କିମ୍ବା ଫୋନ୍‌ରେ ସେଭ୍ କରନ୍ତୁ।</div>
+      </div>
+      <button onclick="downloadOfflineCopy()" class="save-offline-btn">
+        ⬇ Save Copy
+      </button>
+    </div>
+
+    <!-- Tropical Resort Hero Banner (Works 100% Offline with Rich Gradient + Lotus SVG) -->
+    <section class="hero-card">
       <img
         src="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1000&q=80"
-        alt="Thailand Golden Temple and Andaman Turquoise Waters"
+        alt="Thailand Coastal Paradise"
         onerror="this.style.display='none'"
-        class="absolute inset-0 w-full h-full object-cover object-center scale-105 transition-transform duration-1000"
+        class="hero-photo"
       />
-      <!-- Gradient Overlays for Legibility -->
-      <div class="absolute inset-0 bg-gradient-to-t from-[#082B35] via-[#0F4C5C]/65 to-black/20"></div>
+      <div class="hero-overlay"></div>
 
-      <!-- Ambient Floating Golden Lotus / Sparkle Accents -->
-      <div class="absolute top-5 right-5 text-marigold animate-float pointer-events-none opacity-85">
-        <svg class="w-11 h-11 drop-shadow" viewBox="0 0 64 64" fill="currentColor">
-          <path d="M32 8C27 18 25 27 32 36C39 27 37 18 32 8ZM18 18C16 27 19 35 28 39C26 30 23 23 18 18ZM46 18C41 23 38 30 36 39C45 35 48 27 46 18ZM10 32C13 40 20 45 29 44C23 38 17 34 10 32ZM54 32C47 34 41 38 35 44C44 45 51 40 54 32ZM18 48C23 52 28 53 32 53C36 53 41 52 46 48C40 48 35 47 32 45C29 47 24 48 18 48Z"/>
-        </svg>
-      </div>
-      <div class="absolute top-14 left-6 w-2 h-2 rounded-full bg-marigold animate-sparkle"></div>
-      <div class="absolute top-8 left-1/2 w-1.5 h-1.5 rounded-full bg-amber-200 animate-sparkle" style="animation-delay: 1.2s;"></div>
+      <!-- Built-in Golden Lotus Emblem -->
+      <svg class="hero-lotus" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+        <path d="M32 8C27 18 25 27 32 36C39 27 37 18 32 8ZM18 18C16 27 19 35 28 39C26 30 23 23 18 18ZM46 18C41 23 38 30 36 39C45 35 48 27 46 18ZM10 32C13 40 20 45 29 44C23 38 17 34 10 32ZM54 32C47 34 41 38 35 44C44 45 51 40 54 32ZM18 48C23 52 28 53 32 53C36 53 41 52 46 48C40 48 35 47 32 45C29 47 24 48 18 48Z"/>
+      </svg>
 
-      <!-- Hero Content -->
-      <div class="relative z-10 p-6 text-white">
-        <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/25 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-amber-200 mb-3">
+      <div class="hero-content">
+        <div class="hero-pill">
           <span>7 Days • 6 Nights</span>
           <span>•</span>
           <span>Group Escape</span>
         </div>
-        <h1 class="font-serif text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight drop-shadow-sm">
-          Sawasdee Thailand
-        </h1>
-        <p class="text-white/90 text-sm sm:text-base mt-1.5 font-medium">
-          04 Dec – 10 Dec • Pattaya, Bangkok &amp; Phuket
-        </p>
+        <h1 class="hero-title">Sawasdee Thailand</h1>
+        <p class="hero-subtitle">04 Dec – 10 Dec • Pattaya, Bangkok &amp; Phuket</p>
 
-        <!-- Interactive Route Progress Bar -->
-        <div class="mt-5 pt-4 border-t border-white/20">
-          <div class="flex items-center justify-between text-xs font-bold text-amber-200/95 mb-2">
+        <div class="route-box">
+          <div class="route-header">
             <span>YOUR JOURNEY ROUTE</span>
-            <span id="route-caption" class="text-white">3 Cities • 6 Nights</span>
+            <span style="color:#fff;">3 Cities • 6 Nights</span>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="jumpToCity('pattaya')" class="route-step text-left bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 rounded-xl p-2.5 transition">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] uppercase tracking-wider text-amber-200 font-bold">Days 1–2</span>
-                <span class="w-2 h-2 rounded-full bg-marigold"></span>
-              </div>
-              <div class="font-serif font-bold text-sm text-white mt-0.5">Pattaya</div>
-              <div class="text-[11px] text-white/75">2 Nights</div>
+          <div class="route-grid">
+            <button onclick="jumpToCity('pattaya')" class="route-btn">
+              <div class="route-days"><span>Days 1–2</span><span>●</span></div>
+              <div class="route-city">Pattaya</div>
+              <div class="route-nights">2 Nights</div>
             </button>
-
-            <button onclick="jumpToCity('bangkok')" class="route-step text-left bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 rounded-xl p-2.5 transition">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] uppercase tracking-wider text-amber-200 font-bold">Days 3–4</span>
-                <span class="w-2 h-2 rounded-full bg-coral"></span>
-              </div>
-              <div class="font-serif font-bold text-sm text-white mt-0.5">Bangkok</div>
-              <div class="text-[11px] text-white/75">2 Nights</div>
+            <button onclick="jumpToCity('bangkok')" class="route-btn">
+              <div class="route-days"><span>Days 3–4</span><span>●</span></div>
+              <div class="route-city">Bangkok</div>
+              <div class="route-nights">2 Nights</div>
             </button>
-
-            <button onclick="jumpToCity('phuket')" class="route-step text-left bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 rounded-xl p-2.5 transition">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] uppercase tracking-wider text-amber-200 font-bold">Days 5–7</span>
-                <span class="w-2 h-2 rounded-full bg-sky-300"></span>
-              </div>
-              <div class="font-serif font-bold text-sm text-white mt-0.5">Phuket</div>
-              <div class="text-[11px] text-white/75">2 Nights</div>
+            <button onclick="jumpToCity('phuket')" class="route-btn">
+              <div class="route-days"><span>Days 5–7</span><span>●</span></div>
+              <div class="route-city">Phuket</div>
+              <div class="route-nights">2 Nights</div>
             </button>
           </div>
         </div>
@@ -208,494 +748,365 @@
     </section>
 
     <!-- Primary 4-Tab Navigation Bar -->
-    <nav aria-label="Travel Companion Sections" class="px-3 mt-4">
-      <div class="grid grid-cols-4 gap-1.5 bg-sandWarm p-1.5 rounded-2xl border border-amber-900/10 shadow-sm">
-        <button onclick="switchMainTab('itinerary', this)" class="main-tab-btn active flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-xs font-bold transition bg-tealDeep text-white shadow">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+    <nav class="nav-wrap" aria-label="Travel Guide Sections">
+      <div class="nav-grid">
+        <button onclick="switchMainTab('itinerary', this)" class="main-tab-btn active">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           <span>Itinerary</span>
         </button>
-        <button onclick="switchMainTab('wallet', this)" class="main-tab-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-xs font-bold transition text-slate-600 hover:text-tealDeep">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        <button onclick="switchMainTab('wallet', this)" class="main-tab-btn">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
           <span>Flights &amp; Stays</span>
         </button>
-        <button onclick="switchMainTab('dining', this)" class="main-tab-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-xs font-bold transition text-slate-600 hover:text-tealDeep">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <button onclick="switchMainTab('dining', this)" class="main-tab-btn">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
           <span>Indian Meals</span>
         </button>
-        <button onclick="switchMainTab('toolkit', this)" class="main-tab-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-xs font-bold transition text-slate-600 hover:text-tealDeep">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <button onclick="switchMainTab('toolkit', this)" class="main-tab-btn">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <span>Travel Kit</span>
         </button>
       </div>
     </nav>
 
     <!-- ========================================================= -->
-    <!-- TAB 1: MAGAZINE DAY-BY-DAY ITINERARY                      -->
+    <!-- TAB 1: DAY-BY-DAY ITINERARY                               -->
     <!-- ========================================================= -->
-    <main id="panel-itinerary" class="tab-panel px-3 mt-4 panel-animate">
-
-      <!-- Destination Filter Switcher -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
-        <button onclick="filterByCity('all', this)" class="city-filter-btn active px-4 py-2 rounded-full text-xs font-extrabold bg-coral text-white shadow-sm whitespace-nowrap transition">
-          All Destinations (7 Days)
-        </button>
-        <button onclick="filterByCity('pattaya', this)" class="city-filter-btn px-4 py-2 rounded-full text-xs font-extrabold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-          🌴 Pattaya (Days 1–2)
-        </button>
-        <button onclick="filterByCity('bangkok', this)" class="city-filter-btn px-4 py-2 rounded-full text-xs font-extrabold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-          🛕 Bangkok (Days 3–4)
-        </button>
-        <button onclick="filterByCity('phuket', this)" class="city-filter-btn px-4 py-2 rounded-full text-xs font-extrabold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-          🏝️ Phuket (Days 5–7)
-        </button>
+    <main id="panel-itinerary" class="tab-panel">
+      <div class="scroll-row">
+        <button onclick="filterByCity('all', this)" class="city-filter-btn chip-btn active-coral">All Destinations (7 Days)</button>
+        <button onclick="filterByCity('pattaya', this)" class="city-filter-btn chip-btn">🌴 Pattaya (Days 1–2)</button>
+        <button onclick="filterByCity('bangkok', this)" class="city-filter-btn chip-btn">🛕 Bangkok (Days 3–4)</button>
+        <button onclick="filterByCity('phuket', this)" class="city-filter-btn chip-btn">🏝️ Phuket (Days 5–7)</button>
       </div>
 
-      <!-- Horizontal Scrollable Day Selector Pills -->
-      <div id="day-pill-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2">
-        <button onclick="selectSingleDay('all', this)" class="day-pill active px-3.5 py-2 rounded-xl text-xs font-extrabold bg-tealDeep text-white shadow-sm whitespace-nowrap transition">
-          Show All
-        </button>
-        <button onclick="selectSingleDay('1', this)" data-city="pattaya" class="day-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-          Day 1 • 04 Dec
-        </button>
-        <button onclick="selectSingleDay('2', this)" data-city="pattaya" class="day-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-          Day 2 • 05 Dec
-        </button>
-        <button onclick="selectSingleDay('3', this)" data-city="bangkok" class="day-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-          Day 3 • 06 Dec
-        </button>
-        <button onclick="selectSingleDay('4', this)" data-city="bangkok" class="day-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-          Day 4 • 07 Dec
-        </button>
-        <button onclick="selectSingleDay('5', this)" data-city="phuket" class="day-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-          Day 5 • 08 Dec
-        </button>
-        <button onclick="selectSingleDay('6', this)" data-city="phuket" class="day-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-          Day 6 • 09 Dec
-        </button>
-        <button onclick="selectSingleDay('7', this)" data-city="phuket" class="day-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-          Day 7 • 10 Dec
-        </button>
+      <div class="scroll-row" style="margin-top:0.2rem;">
+        <button onclick="selectSingleDay('all', this)" class="day-pill active">Show All</button>
+        <button onclick="selectSingleDay('1', this)" class="day-pill">Day 1 • 04 Dec</button>
+        <button onclick="selectSingleDay('2', this)" class="day-pill">Day 2 • 05 Dec</button>
+        <button onclick="selectSingleDay('3', this)" class="day-pill">Day 3 • 06 Dec</button>
+        <button onclick="selectSingleDay('4', this)" class="day-pill">Day 4 • 07 Dec</button>
+        <button onclick="selectSingleDay('5', this)" class="day-pill">Day 5 • 08 Dec</button>
+        <button onclick="selectSingleDay('6', this)" class="day-pill">Day 6 • 09 Dec</button>
+        <button onclick="selectSingleDay('7', this)" class="day-pill">Day 7 • 10 Dec</button>
       </div>
 
-      <p class="text-xs text-slate-500 font-medium px-1 mb-3 flex items-start gap-1.5">
-        <svg class="w-4 h-4 text-marigold shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>
-          Tap any activity card below to reveal helpful tips in <strong>English &amp; ଓଡ଼ିଆ (Odia)</strong>.
-          <span class="block font-odia text-slate-600 mt-0.5">ଇଂରାଜୀ ଏବଂ ଓଡ଼ିଆରେ ଉପଯୋଗୀ ଟିପ୍ସ ଦେଖିବା ପାଇଁ ଯେକୌଣସି କାର୍ଡ ଉପରେ ଟାପ୍ କରନ୍ତୁ।</span>
-        </span>
-      </p>
+      <div class="tap-hint">
+        <span style="font-size:1rem;">💡</span>
+        <div>
+          Tap any activity card below to see helpful tips in <strong>English &amp; ଓଡ଼ିଆ (Odia)</strong>.
+          <div class="font-odia" style="color:#0F4C5C; margin-top:2px;">ଇଂରାଜୀ ଏବଂ ଓଡ଼ିଆରେ ଉପଯୋଗୀ ଟିପ୍ସ ଦେଖିବା ପାଇଁ ଯେକୌଣସି କାର୍ଡ ଉପରେ ଟାପ୍ କରନ୍ତୁ।</div>
+        </div>
+      </div>
 
-      <!-- Container for Rich Visual Day Cards -->
-      <div id="itinerary-cards-container" class="space-y-6"></div>
+      <div id="itinerary-cards-container" class="day-cards-stack"></div>
     </main>
 
     <!-- ========================================================= -->
-    <!-- TAB 2: FLIGHTS & HOTELS DIGITAL WALLET                    -->
+    <!-- TAB 2: FLIGHTS & HOTELS                                   -->
     <!-- ========================================================= -->
-    <section id="panel-wallet" class="tab-panel hidden px-3 mt-4 space-y-6 panel-animate">
-
-      <div>
-        <h2 class="font-serif text-2xl font-bold text-tealDeep">Flight Boarding Passes</h2>
-        <p class="text-sm text-slate-600 mt-0.5">Tap any card button to copy flight details for WhatsApp or airport check-in.</p>
-      </div>
+    <section id="panel-wallet" class="tab-panel hidden">
+      <h2 class="sec-title">Flight Boarding Passes</h2>
+      <p class="sec-sub">Works offline anytime. Tap "Copy" to share details or show at airport check-in.</p>
 
       <!-- Flight 1 -->
-      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 overflow-hidden">
-        <div class="bg-tealDeep text-white px-5 py-3 flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Arrival Flight • Day 1</span>
-          <span class="text-xs font-bold bg-white/15 px-2.5 py-0.5 rounded-full">04 Dec</span>
+      <div class="info-card">
+        <div class="card-banner-top" style="background:#0F4C5C;">
+          <span style="color:#FDE68A;">ARRIVAL FLIGHT • DAY 1</span>
+          <span>04 Dec</span>
         </div>
-        <div class="p-5">
-          <div class="flex items-center justify-between">
+        <div class="flight-body">
+          <div class="flight-route-row">
             <div>
-              <div class="text-2xl font-extrabold text-slateRich">BBI</div>
-              <div class="text-xs font-semibold text-slate-500">Bhubaneswar</div>
+              <div class="airport-code">BBI</div>
+              <div class="airport-city">Bhubaneswar</div>
             </div>
-            <div class="flex-1 px-4 flex flex-col items-center">
-              <span class="text-xs font-extrabold text-coral mb-1">IndiGo 6E 1065</span>
-              <div class="w-full flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-tealDeep"></span>
-                <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
-                <svg class="w-5 h-5 text-tealDeep rotate-90" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
-                <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
-                <span class="w-2 h-2 rounded-full bg-marigold"></span>
-              </div>
-              <span class="text-[11px] font-semibold text-slate-500 mt-1">ETA 18:00 hrs</span>
+            <div class="flight-mid">
+              <div class="flight-no">IndiGo 6E 1065</div>
+              <div class="flight-line"></div>
+              <div class="airport-city">ETA 18:00 hrs</div>
             </div>
-            <div class="text-right">
-              <div class="text-2xl font-extrabold text-slateRich">BKK</div>
-              <div class="text-xs font-semibold text-slate-500">Bangkok</div>
+            <div style="text-align:right;">
+              <div class="airport-code">BKK</div>
+              <div class="airport-city">Bangkok</div>
             </div>
           </div>
-
-          <div class="ticket-divider my-4"></div>
-
-          <div class="flex items-center justify-between gap-3">
-            <div class="text-xs text-slate-600">
-              <span class="font-bold text-slateRich">Next Step:</span> Guide meet &amp; greet at BKK, road transfer to Pattaya.
-            </div>
-            <button onclick="copyText('Flight 6E 1065 | BBI to BKK | 04 Dec ETA 18:00 hrs')" class="shrink-0 bg-tealLight text-tealDeep hover:bg-tealDeep hover:text-white font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-              <span>Copy</span>
-            </button>
+          <div class="ticket-cut"></div>
+          <div class="flight-foot">
+            <div><strong>Next:</strong> Guide meet &amp; greet at BKK → Pattaya.</div>
+            <button onclick="copyText('Flight 6E 1065 | BBI to BKK | 04 Dec ETA 18:00 hrs')" class="copy-btn">Copy</button>
           </div>
         </div>
       </div>
 
       <!-- Flight 2 -->
-      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 overflow-hidden">
-        <div class="bg-coral text-white px-5 py-3 flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase tracking-wider">Domestic Island Hop • Day 5</span>
-          <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">08 Dec</span>
+      <div class="info-card">
+        <div class="card-banner-top" style="background:#E06D53;">
+          <span>DOMESTIC ISLAND HOP • DAY 5</span>
+          <span>08 Dec</span>
         </div>
-        <div class="p-5">
-          <div class="flex items-center justify-between">
+        <div class="flight-body">
+          <div class="flight-route-row">
             <div>
-              <div class="text-2xl font-extrabold text-slateRich">BKK</div>
-              <div class="text-xs font-semibold text-slate-500">ETD 09:40 hrs</div>
+              <div class="airport-code">BKK</div>
+              <div class="airport-city">ETD 09:40 hrs</div>
             </div>
-            <div class="flex-1 px-4 flex flex-col items-center">
-              <span class="text-xs font-extrabold text-tealDeep mb-1">Thai Airways TG 205</span>
-              <div class="w-full flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-coral"></span>
-                <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
-                <svg class="w-5 h-5 text-coral rotate-90" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
-                <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
-                <span class="w-2 h-2 rounded-full bg-tealDeep"></span>
-              </div>
-              <span class="text-[11px] font-semibold text-slate-500 mt-1">1h 30m Direct</span>
+            <div class="flight-mid">
+              <div class="flight-no" style="color:#0F4C5C;">Thai Airways TG 205</div>
+              <div class="flight-line"></div>
+              <div class="airport-city">1h 30m Direct</div>
             </div>
-            <div class="text-right">
-              <div class="text-2xl font-extrabold text-slateRich">HKT</div>
-              <div class="text-xs font-semibold text-slate-500">ETA 11:10 hrs</div>
+            <div style="text-align:right;">
+              <div class="airport-code">HKT</div>
+              <div class="airport-city">ETA 11:10 hrs</div>
             </div>
           </div>
-
-          <div class="ticket-divider my-4"></div>
-
-          <div class="flex items-center justify-between gap-3">
-            <div class="text-xs text-amber-900 bg-marigoldLight px-3 py-1.5 rounded-lg font-semibold">
-              ⏰ Hotel pickup at <strong>05:30 hrs</strong> by 4 Van
-            </div>
-            <button onclick="copyText('Flight TG 205 | BKK to HKT | 08 Dec ETD 09:40 hrs, ETA 11:10 hrs')" class="shrink-0 bg-tealLight text-tealDeep hover:bg-tealDeep hover:text-white font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-              <span>Copy</span>
-            </button>
+          <div class="ticket-cut"></div>
+          <div class="flight-foot">
+            <div>⏰ Hotel pickup at <strong>05:30 hrs</strong> by 4 Van</div>
+            <button onclick="copyText('Flight TG 205 | BKK to HKT | 08 Dec ETD 09:40 hrs, ETA 11:10 hrs')" class="copy-btn">Copy</button>
           </div>
         </div>
       </div>
 
       <!-- Flight 3 -->
-      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 overflow-hidden">
-        <div class="bg-slate-800 text-white px-5 py-3 flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Return Home • Day 7</span>
-          <span class="text-xs font-bold bg-white/15 px-2.5 py-0.5 rounded-full">10 Dec</span>
+      <div class="info-card">
+        <div class="card-banner-top" style="background:#1E293B;">
+          <span style="color:#FDE68A;">RETURN HOME • DAY 7</span>
+          <span>10 Dec</span>
         </div>
-        <div class="p-5">
-          <div class="flex items-center justify-between">
+        <div class="flight-body">
+          <div class="flight-route-row">
             <div>
-              <div class="text-2xl font-extrabold text-slateRich">HKT</div>
-              <div class="text-xs font-semibold text-slate-500">ETD 12:35 hrs</div>
+              <div class="airport-code">HKT</div>
+              <div class="airport-city">ETD 12:35 hrs</div>
             </div>
-            <div class="flex-1 px-4 flex flex-col items-center">
-              <span class="text-xs font-extrabold text-coral mb-1">IndiGo 6E 1494</span>
-              <div class="w-full flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-slate-800"></span>
-                <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
-                <svg class="w-5 h-5 text-slate-800 rotate-90" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
-                <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
-                <span class="w-2 h-2 rounded-full bg-marigold"></span>
-              </div>
-              <span class="text-[11px] font-semibold text-slate-500 mt-1">Phuket → Kolkata</span>
+            <div class="flight-mid">
+              <div class="flight-no">IndiGo 6E 1494</div>
+              <div class="flight-line"></div>
+              <div class="airport-city">Phuket → Kolkata</div>
             </div>
-            <div class="text-right">
-              <div class="text-2xl font-extrabold text-slateRich">CCU</div>
-              <div class="text-xs font-semibold text-slate-500">Kolkata</div>
+            <div style="text-align:right;">
+              <div class="airport-code">CCU</div>
+              <div class="airport-city">Kolkata</div>
             </div>
           </div>
-
-          <div class="ticket-divider my-4"></div>
-
-          <div class="flex items-center justify-between gap-3">
-            <div class="text-xs text-slate-600">
-              Hotel checkout at <strong>08:30 hrs</strong> after breakfast.
-            </div>
-            <button onclick="copyText('Flight 6E 1494 | HKT to CCU | 10 Dec ETD 12:35 hrs')" class="shrink-0 bg-tealLight text-tealDeep hover:bg-tealDeep hover:text-white font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-              <span>Copy</span>
-            </button>
+          <div class="ticket-cut"></div>
+          <div class="flight-foot">
+            <div>Hotel checkout at <strong>08:30 hrs</strong> after breakfast.</div>
+            <button onclick="copyText('Flight 6E 1494 | HKT to CCU | 10 Dec ETD 12:35 hrs')" class="copy-btn">Copy</button>
           </div>
         </div>
       </div>
 
-      <!-- Resort Hotel Keycards -->
-      <div class="pt-2">
-        <h2 class="font-serif text-2xl font-bold text-tealDeep">Resort &amp; Hotel Stays</h2>
-        <p class="text-sm text-slate-600 mt-0.5">Tap "Copy Hotel" to paste into Grab, taxi apps, or show at reception.</p>
+      <!-- Hotels -->
+      <h2 class="sec-title" style="margin-top:1.5rem;">Resort &amp; Hotel Stays</h2>
+      <p class="sec-sub">Show these cards offline to your driver or hotel reception.</p>
+
+      <div class="info-card">
+        <div class="day-banner bg-pattaya" style="height:7.5rem;">
+          <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=900&q=80" alt="D Beach Pattaya" onerror="this.style.display='none'"/>
+          <div class="day-banner-overlay"></div>
+          <div class="day-banner-top"><span class="badge-day" style="background:#E39E21; color:#fff;">Nights 1 &amp; 2 • 04–06 Dec</span></div>
+          <div class="day-banner-bottom"><h3 class="day-title">D Beach Pattaya</h3></div>
+        </div>
+        <div class="flight-body flight-foot">
+          <div><strong>Pattaya Beachfront Area</strong><br>Daily Breakfast Included</div>
+          <button onclick="copyText('D Beach Pattaya, Pattaya, Thailand')" class="copy-btn-solid">Copy Hotel</button>
+        </div>
       </div>
 
-      <div class="space-y-4">
-        <!-- Hotel 1 -->
-        <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
-          <div class="h-32 relative bg-fallback-pattaya">
-            <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=900&q=80" alt="D Beach Pattaya Resort" onerror="this.style.display='none'" class="w-full h-full object-cover"/>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
-            <span class="absolute top-3 left-3 bg-marigold text-white text-xs font-extrabold px-3 py-1 rounded-full shadow">Nights 1 &amp; 2 • 04–06 Dec</span>
-            <h3 class="absolute bottom-3 left-4 font-serif text-xl font-bold text-white">D Beach Pattaya</h3>
-          </div>
-          <div class="p-4 flex items-center justify-between gap-3">
-            <div class="text-xs text-slate-600 space-y-1">
-              <div><strong class="text-slateRich">Location:</strong> Pattaya Beachfront Area, Thailand</div>
-              <div><strong class="text-slateRich">Included:</strong> Daily Breakfast @ Hotel Coffee Shop</div>
-            </div>
-            <button onclick="copyText('D Beach Pattaya, Pattaya, Thailand')" class="shrink-0 bg-tealDeep text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-sm hover:bg-tealDeep/90 transition">
-              Copy Hotel
-            </button>
-          </div>
+      <div class="info-card">
+        <div class="day-banner bg-bangkok" style="height:7.5rem;">
+          <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80" alt="Ambassador Bangkok" onerror="this.style.display='none'"/>
+          <div class="day-banner-overlay"></div>
+          <div class="day-banner-top"><span class="badge-day" style="background:#E06D53; color:#fff;">Nights 3 &amp; 4 • 06–08 Dec</span></div>
+          <div class="day-banner-bottom"><h3 class="day-title">Ambassador Bangkok</h3></div>
         </div>
-
-        <!-- Hotel 2 -->
-        <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
-          <div class="h-32 relative bg-fallback-bangkok">
-            <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80" alt="Ambassador Bangkok Hotel" onerror="this.style.display='none'" class="w-full h-full object-cover"/>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
-            <span class="absolute top-3 left-3 bg-coral text-white text-xs font-extrabold px-3 py-1 rounded-full shadow">Nights 3 &amp; 4 • 06–08 Dec</span>
-            <h3 class="absolute bottom-3 left-4 font-serif text-xl font-bold text-white">Ambassador Bangkok</h3>
-          </div>
-          <div class="p-4 flex items-center justify-between gap-3">
-            <div class="text-xs text-slate-600 space-y-1">
-              <div><strong class="text-slateRich">Location:</strong> Sukhumvit Soi 11, Bangkok</div>
-              <div><strong class="text-slateRich">Check-in:</strong> Standard 14:00 hrs onwards</div>
-            </div>
-            <button onclick="copyText('Ambassador Hotel Bangkok, Sukhumvit Soi 11, Bangkok')" class="shrink-0 bg-tealDeep text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-sm hover:bg-tealDeep/90 transition">
-              Copy Hotel
-            </button>
-          </div>
+        <div class="flight-body flight-foot">
+          <div><strong>Sukhumvit Soi 11, Bangkok</strong><br>Check-in: 14:00 hrs onwards</div>
+          <button onclick="copyText('Ambassador Hotel Bangkok, Sukhumvit Soi 11, Bangkok')" class="copy-btn-solid">Copy Hotel</button>
         </div>
+      </div>
 
-        <!-- Hotel 3 -->
-        <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
-          <div class="h-32 relative bg-fallback-phuket">
-            <img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80" alt="Fishermen Harbour Phuket" onerror="this.style.display='none'" class="w-full h-full object-cover"/>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
-            <span class="absolute top-3 left-3 bg-tealDeep text-white text-xs font-extrabold px-3 py-1 rounded-full shadow">Nights 5 &amp; 6 • 08–10 Dec</span>
-            <h3 class="absolute bottom-3 left-4 font-serif text-xl font-bold text-white">Fishermen Harbour Phuket</h3>
-          </div>
-          <div class="p-4 flex items-center justify-between gap-3">
-            <div class="text-xs text-slate-600 space-y-1">
-              <div><strong class="text-slateRich">Location:</strong> Patong / Phuket, Thailand</div>
-              <div><strong class="text-slateRich">Check-in:</strong> Standard 15:00 hrs onwards</div>
-            </div>
-            <button onclick="copyText('Fishermen Harbour Urban Resort, Patong, Phuket')" class="shrink-0 bg-tealDeep text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-sm hover:bg-tealDeep/90 transition">
-              Copy Hotel
-            </button>
-          </div>
+      <div class="info-card">
+        <div class="day-banner bg-phuket" style="height:7.5rem;">
+          <img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80" alt="Fishermen Harbour Phuket" onerror="this.style.display='none'"/>
+          <div class="day-banner-overlay"></div>
+          <div class="day-banner-top"><span class="badge-day" style="background:#0F4C5C; color:#fff;">Nights 5 &amp; 6 • 08–10 Dec</span></div>
+          <div class="day-banner-bottom"><h3 class="day-title">Fishermen Harbour Phuket</h3></div>
+        </div>
+        <div class="flight-body flight-foot">
+          <div><strong>Patong / Phuket, Thailand</strong><br>Check-in: 15:00 hrs onwards</div>
+          <button onclick="copyText('Fishermen Harbour Urban Resort, Patong, Phuket')" class="copy-btn-solid">Copy Hotel</button>
         </div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 3: INDIAN DINING & MEALS GUIDE                        -->
+    <!-- TAB 3: INDIAN DINING GUIDE                                -->
     <!-- ========================================================= -->
-    <section id="panel-dining" class="tab-panel hidden px-3 mt-4 space-y-5 panel-animate">
-      <div class="bg-gradient-to-r from-marigoldLight to-coralLight border border-marigold/30 rounded-3xl p-5">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-coral">Comfort Food Abroad</span>
-        <h2 class="font-serif text-2xl font-bold text-tealDeep mt-1">Scheduled Indian Dining</h2>
-        <p class="text-sm text-slate-700 mt-1">All 9 scheduled Indian lunches &amp; dinners organized by city so everyone knows what’s on the menu each day.</p>
+    <section id="panel-dining" class="tab-panel hidden">
+      <div class="pad-card" style="background:linear-gradient(135deg, #FEF6E6 0%, #FDECE8 100%); margin-top:0;">
+        <div style="font-size:0.72rem; font-weight:800; color:#E06D53; text-transform:uppercase;">Comfort Food Abroad</div>
+        <h2 class="sec-title" style="margin-top:0.2rem;">Scheduled Indian Dining</h2>
+        <p class="sec-sub">All 9 scheduled Indian lunches &amp; dinners organized by city.</p>
       </div>
 
-      <!-- Pattaya Dining -->
-      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 class="font-serif text-xl font-bold text-tealDeep">🌴 Pattaya Restaurants</h3>
-          <span class="text-xs font-bold bg-tealLight text-tealDeep px-2.5 py-1 rounded-full">Days 1 &amp; 2</span>
-        </div>
-
-        <div class="flex items-start justify-between gap-3">
+      <div class="pad-card">
+        <h3 class="sec-title" style="font-size:1.15rem;">🌴 Pattaya Restaurants (Days 1–2)</h3>
+        <div class="dining-row">
           <div>
-            <span class="text-xs font-extrabold text-coral uppercase">Day 1 • 04 Dec • 21:30 hrs (Dinner)</span>
-            <div class="text-base font-bold text-slateRich mt-0.5">Mumbai Se</div>
-            <p class="text-xs text-slate-500 mt-0.5">Warm welcome Indian dinner upon arriving in Pattaya.</p>
+            <div style="font-size:0.72rem; font-weight:800; color:#E06D53;">DAY 1 • 04 DEC • 21:30 HRS (DINNER)</div>
+            <div style="font-weight:800; font-size:1rem; margin-top:0.15rem;">Mumbai Se</div>
+            <div class="sec-sub">Warm welcome Indian dinner upon arriving in Pattaya.</div>
           </div>
-          <button onclick="copyText('Mumbai Se Indian Restaurant, Pattaya')" class="text-xs font-bold text-tealDeep bg-tealLight px-3 py-1.5 rounded-lg shrink-0">Copy</button>
+          <button onclick="copyText('Mumbai Se Indian Restaurant, Pattaya')" class="copy-btn">Copy</button>
         </div>
-
-        <div class="border-t border-slate-100 pt-3 flex items-start justify-between gap-3">
+        <div class="dining-row">
           <div>
-            <span class="text-xs font-extrabold text-coral uppercase">Day 2 • 05 Dec • 20:00 hrs (Dinner)</span>
-            <div class="text-base font-bold text-slateRich mt-0.5">Rajdhani</div>
-            <p class="text-xs text-slate-500 mt-0.5">Post-Alcazar Show dinner featuring classic North Indian dishes.</p>
+            <div style="font-size:0.72rem; font-weight:800; color:#E06D53;">DAY 2 • 05 DEC • 20:00 HRS (DINNER)</div>
+            <div style="font-weight:800; font-size:1rem; margin-top:0.15rem;">Rajdhani</div>
+            <div class="sec-sub">Post-Alcazar Show North Indian dinner.</div>
           </div>
-          <button onclick="copyText('Rajdhani Indian Restaurant, Pattaya')" class="text-xs font-bold text-tealDeep bg-tealLight px-3 py-1.5 rounded-lg shrink-0">Copy</button>
+          <button onclick="copyText('Rajdhani Indian Restaurant, Pattaya')" class="copy-btn">Copy</button>
         </div>
       </div>
 
-      <!-- Bangkok Dining -->
-      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 class="font-serif text-xl font-bold text-tealDeep">🛕 Bangkok Restaurants</h3>
-          <span class="text-xs font-bold bg-marigoldLight text-amber-900 px-2.5 py-1 rounded-full">Days 3 &amp; 4</span>
-        </div>
-
-        <div class="flex items-start justify-between gap-3">
+      <div class="pad-card">
+        <h3 class="sec-title" style="font-size:1.15rem;">🛕 Bangkok Restaurants (Days 3–4)</h3>
+        <div class="dining-row">
           <div>
-            <span class="text-xs font-extrabold text-coral uppercase">Day 3 • 06 Dec • 20:00 hrs (Dinner)</span>
-            <div class="text-base font-bold text-slateRich mt-0.5">Peshwa Bangkok</div>
-            <p class="text-xs text-slate-500 mt-0.5">Evening feast after checking into Ambassador Bangkok.</p>
+            <div style="font-size:0.72rem; font-weight:800; color:#E06D53;">DAY 3 • 06 DEC • 20:00 HRS (DINNER)</div>
+            <div style="font-weight:800; font-size:1rem; margin-top:0.15rem;">Peshwa Bangkok</div>
+            <div class="sec-sub">Evening feast after checking into Ambassador Bangkok.</div>
           </div>
-          <button onclick="copyText('Peshwa Indian Restaurant, Bangkok')" class="text-xs font-bold text-tealDeep bg-tealLight px-3 py-1.5 rounded-lg shrink-0">Copy</button>
+          <button onclick="copyText('Peshwa Indian Restaurant, Bangkok')" class="copy-btn">Copy</button>
         </div>
-
-        <div class="border-t border-slate-100 pt-3 flex items-start justify-between gap-3">
+        <div class="dining-row">
           <div>
-            <span class="text-xs font-extrabold text-amber-700 uppercase">Day 4 • 07 Dec • 13:00 hrs (Lunch)</span>
-            <div class="text-base font-bold text-slateRich mt-0.5">India Gate</div>
-            <p class="text-xs text-slate-500 mt-0.5">Midday lunch right after the Temple Tour, before Icon Siam.</p>
+            <div style="font-size:0.72rem; font-weight:800; color:#B45309;">DAY 4 • 07 DEC • 13:00 HRS (LUNCH)</div>
+            <div style="font-weight:800; font-size:1rem; margin-top:0.15rem;">India Gate</div>
+            <div class="sec-sub">Midday lunch after Temple Tour, before Icon Siam.</div>
           </div>
-          <button onclick="copyText('India Gate Restaurant, Bangkok')" class="text-xs font-bold text-tealDeep bg-tealLight px-3 py-1.5 rounded-lg shrink-0">Copy</button>
+          <button onclick="copyText('India Gate Restaurant, Bangkok')" class="copy-btn">Copy</button>
         </div>
-
-        <div class="border-t border-slate-100 pt-3 flex items-start justify-between gap-3">
+        <div class="dining-row">
           <div>
-            <span class="text-xs font-extrabold text-coral uppercase">Day 4 • 07 Dec • 20:00 hrs (Dinner)</span>
-            <div class="text-base font-bold text-slateRich mt-0.5">Malgudi Palladian</div>
-            <p class="text-xs text-slate-500 mt-0.5">Relaxing Indian dinner after riverside shopping at Icon Siam.</p>
+            <div style="font-size:0.72rem; font-weight:800; color:#E06D53;">DAY 4 • 07 DEC • 20:00 HRS (DINNER)</div>
+            <div style="font-weight:800; font-size:1rem; margin-top:0.15rem;">Malgudi Palladian</div>
+            <div class="sec-sub">Relaxing Indian dinner after Icon Siam shopping.</div>
           </div>
-          <button onclick="copyText('Malgudi Palladian Restaurant, Bangkok')" class="text-xs font-bold text-tealDeep bg-tealLight px-3 py-1.5 rounded-lg shrink-0">Copy</button>
+          <button onclick="copyText('Malgudi Palladian Restaurant, Bangkok')" class="copy-btn">Copy</button>
         </div>
       </div>
 
-      <!-- Phuket Dining -->
-      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 class="font-serif text-xl font-bold text-tealDeep">🏝️ Phuket Restaurants</h3>
-          <span class="text-xs font-bold bg-sky-100 text-sky-900 px-2.5 py-1 rounded-full">Days 5 &amp; 6</span>
-        </div>
-
-        <div class="flex items-start justify-between gap-3">
+      <div class="pad-card">
+        <h3 class="sec-title" style="font-size:1.15rem;">🏝️ Phuket Restaurants (Days 5–6)</h3>
+        <div class="dining-row">
           <div>
-            <span class="text-xs font-extrabold text-amber-700 uppercase">Day 5 • 08 Dec • 13:30 hrs (Lunch)</span>
-            <div class="text-base font-bold text-slateRich mt-0.5">Desi By Nature</div>
-            <p class="text-xs text-slate-500 mt-0.5">Welcome island lunch after landing in Phuket on TG 205.</p>
+            <div style="font-size:0.72rem; font-weight:800; color:#B45309;">DAY 5 • 08 DEC • 13:30 HRS (LUNCH)</div>
+            <div style="font-weight:800; font-size:1rem; margin-top:0.15rem;">Desi By Nature</div>
+            <div class="sec-sub">Welcome island lunch after landing on TG 205.</div>
           </div>
-          <button onclick="copyText('Desi By Nature Restaurant, Phuket')" class="text-xs font-bold text-tealDeep bg-tealLight px-3 py-1.5 rounded-lg shrink-0">Copy</button>
+          <button onclick="copyText('Desi By Nature Restaurant, Phuket')" class="copy-btn">Copy</button>
         </div>
-
-        <div class="border-t border-slate-100 pt-3 flex items-start justify-between gap-3">
+        <div class="dining-row">
           <div>
-            <span class="text-xs font-extrabold text-amber-700 uppercase">Day 6 • 09 Dec • 13:00 hrs (Lunch)</span>
-            <div class="text-base font-bold text-slateRich mt-0.5">Tandoori Express</div>
-            <p class="text-xs text-slate-500 mt-0.5">Lunch break between Phuket City Tour and Tiger Kingdom.</p>
+            <div style="font-size:0.72rem; font-weight:800; color:#B45309;">DAY 6 • 09 DEC • 13:00 HRS (LUNCH)</div>
+            <div style="font-weight:800; font-size:1rem; margin-top:0.15rem;">Tandoori Express</div>
+            <div class="sec-sub">Lunch between Phuket City Tour &amp; Tiger Kingdom.</div>
           </div>
-          <button onclick="copyText('Tandoori Express Restaurant, Phuket')" class="text-xs font-bold text-tealDeep bg-tealLight px-3 py-1.5 rounded-lg shrink-0">Copy</button>
+          <button onclick="copyText('Tandoori Express Restaurant, Phuket')" class="copy-btn">Copy</button>
         </div>
-
-        <div class="border-t border-slate-100 pt-3 flex items-start justify-between gap-3">
+        <div class="dining-row">
           <div>
-            <span class="text-xs font-extrabold text-coral uppercase">Day 6 • 09 Dec • 20:00 hrs (Farewell Dinner)</span>
-            <div class="text-base font-bold text-slateRich mt-0.5">Punjabi Resto Bar</div>
-            <p class="text-xs text-slate-500 mt-0.5">Celebratory final evening dinner in Phuket with the group!</p>
+            <div style="font-size:0.72rem; font-weight:800; color:#E06D53;">DAY 6 • 09 DEC • 20:00 HRS (FAREWELL DINNER)</div>
+            <div style="font-weight:800; font-size:1rem; margin-top:0.15rem;">Punjabi Resto Bar</div>
+            <div class="sec-sub">Celebratory final evening dinner with the group!</div>
           </div>
-          <button onclick="copyText('Punjabi Resto Bar, Phuket')" class="text-xs font-bold text-tealDeep bg-tealLight px-3 py-1.5 rounded-lg shrink-0">Copy</button>
+          <button onclick="copyText('Punjabi Resto Bar, Phuket')" class="copy-btn">Copy</button>
         </div>
-      </div>
-
-      <!-- Additional Included Show Meals Note -->
-      <div class="bg-tealDeep text-white rounded-2xl p-4 text-xs leading-relaxed">
-        <strong class="text-amber-300">Also Included in Sightseeing:</strong> Lunch at <em>Nong Nooch Village</em> (Day 2), Lunch at <em>Safari World &amp; Marine Park</em> (Day 3), Dinner at <em>Phuket FantaSea Show</em> (Day 5), and daily breakfast at all 3 hotel coffee shops.
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 4: SMART TRAVEL KIT, CHECKLIST & THAI PHRASEBOOK      -->
+    <!-- TAB 4: SMART TRAVEL KIT & BILINGUAL PHRASEBOOK            -->
     <!-- ========================================================= -->
-    <section id="panel-toolkit" class="tab-panel hidden px-3 mt-4 space-y-6 panel-animate">
-
-      <!-- Interactive Packing Checklist -->
-      <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200/80">
-        <div class="flex items-center justify-between mb-2">
+    <section id="panel-toolkit" class="tab-panel hidden">
+      <div class="pad-card" style="margin-top:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-coral">Interactive Prep</span>
-            <h2 class="font-serif text-2xl font-bold text-tealDeep">Packing &amp; Travel Checklist</h2>
+            <div style="font-size:0.72rem; font-weight:800; color:#E06D53; text-transform:uppercase;">Interactive Prep</div>
+            <h2 class="sec-title">Packing &amp; Travel Checklist</h2>
           </div>
-          <span id="checklist-counter" class="text-xs font-extrabold bg-tealLight text-tealDeep px-3 py-1.5 rounded-full">0 / 8</span>
+          <span id="checklist-counter" class="badge-day" style="background:#E6F2F5;">0 / 8</span>
         </div>
-
-        <!-- Progress Bar -->
-        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
-          <div id="checklist-progress" class="h-full bg-gradient-to-r from-tealDeep to-marigold transition-all duration-300" style="width: 0%"></div>
+        <div style="width:100%; height:0.55rem; background:#F1F5F9; border-radius:999px; overflow:hidden; margin:0.75rem 0;">
+          <div id="checklist-progress" style="height:100%; width:0%; background:linear-gradient(90deg, #0F4C5C, #E39E21); transition:width 0.3s;"></div>
         </div>
-
-        <div id="checklist-list" class="divide-y divide-slate-100"></div>
+        <div id="checklist-list"></div>
       </div>
 
-      <!-- Essential Thai Phrasebook -->
-      <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200/80 space-y-3">
-        <div>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-marigold">Speak Like a Local</span>
-          <h2 class="font-serif text-2xl font-bold text-tealDeep">Helpful Thai Phrases</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Women end polite phrases with <strong>“Ka”</strong>; men end with <strong>“Krub”</strong>.</p>
-          <p class="text-xs font-odia text-tealDeep/90 mt-0.5">ମହିଳାମାନେ ବାକ୍ୟ ଶେଷରେ “କା (Ka)” ଏବଂ ପୁରୁଷମାନେ “କ୍ରବ୍ (Krub)” କହି ସମ୍ମାନ ଜଣାନ୍ତି।</p>
+      <div class="pad-card">
+        <div style="font-size:0.72rem; font-weight:800; color:#E39E21; text-transform:uppercase;">Speak Like a Local</div>
+        <h2 class="sec-title">Helpful Thai Phrases</h2>
+        <p class="sec-sub">Women end with <strong>“Ka”</strong>; men end with <strong>“Krub”</strong>.</p>
+        <p class="sec-sub font-odia" style="color:#0F4C5C;">ମହିଳାମାନେ ବାକ୍ୟ ଶେଷରେ “କା (Ka)” ଏବଂ ପୁରୁଷମାନେ “କ୍ରବ୍ (Krub)” କହି ସମ୍ମାନ ଜଣାନ୍ତି।</p>
+
+        <div class="phrase-box">
+          <div>
+            <div style="font-weight:800; color:#0F4C5C;">Sawasdee Ka / Krub</div>
+            <div class="sec-sub">Hello / Welcome (palms together)</div>
+            <div class="font-odia" style="font-size:0.78rem; color:#92400E; margin-top:2px;">ନମସ୍କାର / ସ୍ୱାଗତମ୍ (ଦୁଇ ହାତ ଯୋଡ଼ି କହିବେ)</div>
+          </div>
+          <span style="font-size:1.3rem;">🙏</span>
         </div>
 
-        <div class="grid grid-cols-1 gap-2.5 pt-1">
-          <div class="bg-sandWarm rounded-2xl p-3.5 border border-amber-900/10 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-tealDeep text-base">Sawasdee Ka / Krub</div>
-              <div class="text-xs text-slate-700">Hello / Welcome (with a polite palms-together <em>Wai</em>)</div>
-              <div class="text-xs font-odia text-amber-900 mt-0.5">ନମସ୍କାର / ସ୍ୱାଗତମ୍ (ଦୁଇ ହାତ ଯୋଡ଼ି କହିବେ)</div>
-            </div>
-            <span class="text-xl shrink-0">🙏</span>
+        <div class="phrase-box">
+          <div>
+            <div style="font-weight:800; color:#0F4C5C;">Khob Khun Ka / Krub</div>
+            <div class="sec-sub">Thank you very much</div>
+            <div class="font-odia" style="font-size:0.78rem; color:#92400E; margin-top:2px;">ବହୁତ ବହୁତ ଧନ୍ୟବାଦ</div>
           </div>
+          <span style="font-size:1.3rem;">💛</span>
+        </div>
 
-          <div class="bg-sandWarm rounded-2xl p-3.5 border border-amber-900/10 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-tealDeep text-base">Khob Khun Ka / Krub</div>
-              <div class="text-xs text-slate-700">Thank you very much</div>
-              <div class="text-xs font-odia text-amber-900 mt-0.5">ବହୁତ ବହୁତ ଧନ୍ୟବାଦ</div>
-            </div>
-            <span class="text-xl shrink-0">💛</span>
+        <div class="phrase-box">
+          <div>
+            <div style="font-weight:800; color:#0F4C5C;">Mai Phet (My Pet)</div>
+            <div class="sec-sub">“Not spicy, please” — handy at local cafes</div>
+            <div class="font-odia" style="font-size:0.78rem; color:#92400E; margin-top:2px;">ଦୟାକରି ରାଗ କରନ୍ତୁ ନାହିଁ (କମ୍ ରାଗ ଖାଦ୍ୟ ପାଇଁ)</div>
           </div>
+          <span style="font-size:1.3rem;">🌶️</span>
+        </div>
 
-          <div class="bg-sandWarm rounded-2xl p-3.5 border border-amber-900/10 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-tealDeep text-base">Mai Phet (My Pet)</div>
-              <div class="text-xs text-slate-700">“Not spicy, please” — handy at local cafes</div>
-              <div class="text-xs font-odia text-amber-900 mt-0.5">ଦୟାକରି ରାଗ କରନ୍ତୁ ନାହିଁ (कम ରାଗ ଖାଦ୍ୟ ପାଇଁ)</div>
-            </div>
-            <span class="text-xl shrink-0">🌶️</span>
+        <div class="phrase-box">
+          <div>
+            <div style="font-weight:800; color:#0F4C5C;">Tao Rai Ka / Krub?</div>
+            <div class="sec-sub">“How much does this cost?” — great at markets</div>
+            <div class="font-odia" style="font-size:0.78rem; color:#92400E; margin-top:2px;">ଏହାର ଦାମ୍ କେତେ? (ମାର୍କେଟ୍ ଓ ସପିଂ ସମୟରେ ଉପଯୋଗୀ)</div>
           </div>
-
-          <div class="bg-sandWarm rounded-2xl p-3.5 border border-amber-900/10 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-tealDeep text-base">Tao Rai Ka / Krub?</div>
-              <div class="text-xs text-slate-700">“How much does this cost?” — great at Icon Siam &amp; markets</div>
-              <div class="text-xs font-odia text-amber-900 mt-0.5">ଏହାର ଦାମ୍ କେତେ? (ମାର୍କେଟ୍ ଓ ସପିଂ ସମୟରେ ଉପଯୋଗୀ)</div>
-            </div>
-            <span class="text-xl shrink-0">🛍️</span>
-          </div>
+          <span style="font-size:1.3rem;">🛍️</span>
         </div>
       </div>
 
-      <!-- Important Tour Guidelines -->
-      <div class="bg-slate-800 text-white rounded-3xl p-5 shadow-md space-y-3">
-        <div class="flex items-center gap-2 text-amber-300 font-extrabold text-xs uppercase tracking-wider">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-          <span>Tour Operator Reminders • ଜରୁରୀ ସୂଚନା</span>
+      <div class="pad-card" style="background:#1E293B; color:#ffffff;">
+        <div style="color:#FDE68A; font-weight:800; font-size:0.76rem; text-transform:uppercase; margin-bottom:0.5rem;">
+          ⚠️ Tour Operator Reminders • ଜରୁରୀ ସୂଚନା
         </div>
-        <ul class="text-xs text-slate-200 space-y-3 leading-relaxed list-disc pl-4">
-          <li>
-            <strong>Ground Timing Flexibility:</strong> All timings are indicative as per local traffic and ground conditions—please confirm exact pickup times with your tour guide each evening.
-            <span class="block font-odia text-amber-200/95 mt-0.5">ସ୍ଥାନୀୟ ଟ୍ରାଫିକ୍ ଓ ପରିସ୍ଥିତି ଅନୁଯାୟୀ ସମୟରେ ସାମାନ୍ୟ ପରିବର୍ତ୍ତନ ହୋଇପାରେ—ପ୍ରତିଦିନ ସନ୍ଧ୍ୟାରେ ଟୁର୍ ଗାଇଡ୍‌ଙ୍କ ଠାରୁ ପରଦିନର ସଠିକ୍ ସମୟ ନିଶ୍ଚିତ କରିନିଅନ୍ତୁ।</span>
+        <ul style="margin:0; padding-left:1.1rem; font-size:0.8rem; line-height:1.55; color:#E2E8F0;">
+          <li style="margin-bottom:0.5rem;">
+            <strong>Ground Timing Flexibility:</strong> Confirm exact pickup times with your tour guide each evening.
+            <div class="font-odia" style="color:#FDE68A;">ପ୍ରତିଦିନ ସନ୍ଧ୍ୟାରେ ଟୁର୍ ଗାଇଡ୍‌ଙ୍କ ଠାରୁ ପରଦିନର ସଠିକ୍ ସମୟ ନିଶ୍ଚିତ କରିନିଅନ୍ତୁ।</div>
+          </li>
+          <li style="margin-bottom:0.5rem;">
+            <strong>Scheduled Transfers:</strong> All transfers operate strictly as mentioned in the itinerary.
+            <div class="font-odia" style="color:#FDE68A;">ସମସ୍ତ ଯାତାୟାତ (ଭ୍ୟାନ୍/ବସ୍) କେବଳ ନିର୍ଦ୍ଧାରିତ କାର୍ଯ୍ୟସୂଚୀ ଅନୁଯାୟୀ ଉପଲବ୍ଧ ହେବ।</div>
           </li>
           <li>
-            <strong>Scheduled Transfers:</strong> All transfers (van/bus) operate strictly as mentioned in the itinerary.
-            <span class="block font-odia text-amber-200/95 mt-0.5">ସମସ୍ତ ଯାତାୟାତ (ଭ୍ୟାନ୍/ବସ୍) କେବଳ ନିର୍ଦ୍ଧାରିତ କାର୍ଯ୍ୟସୂଚୀ ଅନୁଯାୟୀ ଉପଲବ୍ଧ ହେବ।</span>
-          </li>
-          <li>
-            <strong>Unused Services:</strong> No refund applies for any unused tours, sightseeing, transfers, or meals.
-            <span class="block font-odia text-amber-200/95 mt-0.5">ବ୍ୟବହାର ହୋଇନଥିବା କୌଣସି ଟୁର୍, ଦର୍ଶନୀୟ ସ୍ଥାନ, ଗାଡ଼ି କିମ୍ବା ଖାଦ୍ୟ ପାଇଁ କୌଣସି ଟଙ୍କା ଫେରସ୍ତ ମିଳିବ ନାହିଁ।</span>
+            <strong>Unused Services:</strong> No refund applies for unused tours, sightseeing, or meals.
+            <div class="font-odia" style="color:#FDE68A;">ବ୍ୟବହାର ହୋଇନଥିବା କୌଣସି ଟୁର୍ କିମ୍ବା ଖାଦ୍ୟ ପାଇଁ ଟଙ୍କା ଫେରସ୍ତ ମିଳିବ ନାହିଁ।</div>
           </li>
         </ul>
       </div>
@@ -704,7 +1115,66 @@
   </div>
 
   <script>
-    // Complete, 100% accurate 7-Day Thailand Itinerary Data with Bilingual English + Odia Tips
+    // =========================================================================
+    // 1. AUTOMATIC OFFLINE CACHING (SERVICE WORKER)
+    // Once opened once on Wi-Fi, the entire webpage loads offline in Thailand!
+    // =========================================================================
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      const swCode = `
+        const CACHE_NAME = 'sawasdee-thailand-offline-v1';
+        self.addEventListener('install', (event) => {
+          self.skipWaiting();
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', 'index.html']).catch(() => {}))
+          );
+        });
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', (event) => {
+          event.respondWith(
+            caches.match(event.request).then((cached) => {
+              const networkFetch = fetch(event.request).then((response) => {
+                if (response && response.status === 200) {
+                  const copy = response.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                }
+                return response;
+              }).catch(() => cached);
+              return cached || networkFetch;
+            })
+          );
+        });
+      `;
+      try {
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (e) {}
+    }
+
+    // One-Tap "Save Offline Copy" Button for Phone Downloads / Files
+    function downloadOfflineCopy() {
+      try {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Sawasdee_Thailand_Offline_Guide.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Saved offline file to your phone!');
+      } catch (e) {
+        showToast('Bookmark this page in Chrome/Safari for offline use!');
+      }
+    }
+
+    // =========================================================================
+    // 2. COMPLETE 7-DAY THAILAND ITINERARY (ENGLISH + ODIA)
+    // =========================================================================
     const itineraryData = [
       {
         day: 1,
@@ -714,7 +1184,7 @@
         title: "Coastal Welcome & Arrival",
         vibe: "🌅 Sea Breeze & Evening Arrival",
         image: "https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=1000&q=80",
-        fallbackClass: "bg-fallback-pattaya",
+        fallbackClass: "bg-pattaya",
         overnight: "D Beach Pattaya",
         events: [
           {
@@ -723,13 +1193,13 @@
             summary: "BBI → BKK (ETA 18:00 hrs). Proceed through immigration & baggage claim.",
             detail: "Keep passports, return flight tickets, hotel vouchers, and Thailand arrival details handy in your cabin bag for smooth immigration clearance.",
             detailOdia: "ଇମିଗ୍ରେସନ୍ ଯାଞ୍ଚ ସହଜରେ ସାରିବା ପାଇଁ ପାସପୋର୍ଟ, ଫେରିବା ଫ୍ଲାଇଟ୍ ଟିକେଟ୍, ହୋଟେଲ ଭାଉଚର୍ ଏବଂ ଥାଇଲ୍ୟାଣ୍ଡ ଆଗମନ ବିବରଣୀ ନିଜ ହ୍ୟାଣ୍ଡ ବ୍ୟାଗ୍‌ରେ ହାତପାଆନ୍ତାରେ ରଖନ୍ତୁ।",
-            badge: { text: "✈️ Flight 6E 1065", style: "bg-tealLight text-tealDeep" }
+            badge: { text: "✈️ Flight 6E 1065", style: "tag-teal" }
           },
           {
             time: "19:30 hrs",
             title: "Meet & Greet by Tour Guide → Transfer to Pattaya",
             summary: "Meet your tour guide at the airport arrival gate and board your private transfer to Pattaya.",
-            detail: "The scenic drive from Suvarnabhumi Airport (BKK) to Pattaya takes roughly 1.5 to 2 hours—a great time to relax and save your guide's WhatsApp number.",
+            detail: "The scenic drive from Suvarnabhumi Airport (BKK) to Pattaya takes roughly 1.5 to 2 hours—save your guide's WhatsApp number while on hotel/airport Wi-Fi.",
             detailOdia: "ବ୍ୟାଙ୍କକ୍ ବିମାନବନ୍ଦରରୁ ପଟ୍ଟାୟା ପହଞ୍ଚିବାକୁ ପ୍ରାୟ ୧.୫ ରୁ ୨ ଘଣ୍ଟା ସମୟ ଲାଗିବ। ଏହି ସମୟରେ ଆରାମ କରନ୍ତୁ ଏବଂ ଟୁର୍ ଗାଇଡ୍‌ଙ୍କ ହ୍ୱାଟସ୍‌ଆପ୍ ନମ୍ବର ଫୋନ୍‌ରେ ସେଭ୍ କରିନିଅନ୍ତୁ।",
             badge: null
           },
@@ -739,15 +1209,15 @@
             summary: "Enjoy a freshly prepared Indian dinner upon reaching Pattaya.",
             detail: "Your first meal in Thailand is a comforting Indian spread at Mumbai Se before checking into your beachfront hotel.",
             detailOdia: "ହୋଟେଲରେ ଚେକ୍-ଇନ୍ କରିବା ପୂର୍ବରୁ ମୁମ୍ବାଇ ସେ (Mumbai Se) ରେଷ୍ଟୁରାଣ୍ଟରେ ସୁସ୍ୱାଦୁ ଭାରତୀୟ ରାତ୍ରିଭୋଜନର ଆନନ୍ଦ ନିଅନ୍ତୁ।",
-            badge: { text: "🍛 Indian Dinner", style: "bg-coralLight text-coral" }
+            badge: { text: "🍛 Indian Dinner", style: "tag-coral" }
           },
           {
             time: "22:30 hrs",
             title: "Check-in & Overnight at D Beach Pattaya",
             summary: "Settle into your rooms and rest after travel day.",
-            detail: "Confirm tomorrow morning's breakfast and Nong Nooch pickup time with the tour guide before heading up to your room.",
-            detailOdia: "ନିଜ ରୁମ୍‌କୁ ଯିବା ପୂର୍ବରୁ ଆସନ୍ତାକାଲି ସକାଳର ଜଳଖିଆ ଏବଂ ନୋଙ୍ଗ ନୁଚ୍ (Nong Nooch) ଯିବା ପାଇଁ ଗାଡ଼ି ଆସିବା ସମୟ ଗାଇଡ୍‌ଙ୍କଠାରୁ ବୁଝିନିଅନ୍ତୁ।",
-            badge: { text: "🏨 D Beach Pattaya", style: "bg-marigoldLight text-amber-900" }
+            detail: "Connect to free hotel Wi-Fi at reception and confirm tomorrow morning's breakfast and Nong Nooch pickup time with the guide.",
+            detailOdia: "ହୋଟେଲ ରିସେପ୍ସନ୍‌ରୁ ମାଗଣା Wi-Fi ପାସୱାର୍ଡ ନିଅନ୍ତୁ ଏବଂ ଆସନ୍ତାକାଲି ସକାଳର ଜଳଖିଆ ଓ ଗାଡ଼ି ଆସିବା ସମୟ ଗାଇଡ୍‌ଙ୍କଠାରୁ ବୁଝିନିଅନ୍ତୁ।",
+            badge: { text: "🏨 D Beach Pattaya", style: "tag-gold" }
           }
         ]
       },
@@ -759,7 +1229,7 @@
         title: "Tropical Gardens & Cabaret Glamour",
         vibe: "🌺 Botanical Wonders & Evening Show",
         image: "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1000&q=80",
-        fallbackClass: "bg-fallback-pattaya",
+        fallbackClass: "bg-pattaya",
         overnight: "D Beach Pattaya",
         events: [
           {
@@ -768,15 +1238,15 @@
             summary: "Start your morning with breakfast at D Beach Pattaya.",
             detail: "Wear light, breathable cotton clothes, sunglasses, and comfortable walking shoes for the gardens.",
             detailOdia: "ବଗିଚା ବୁଲିବା ପାଇଁ ହାଲୁକା ସୂତା ପୋଷାକ, ସନ୍‌ଗ୍ଲାସ୍ ଏବଂ ଆରାମଦାୟକ ଚାଲିବା ଜୋତା ପିନ୍ଧନ୍ତୁ।",
-            badge: { text: "☕ Breakfast Included", style: "bg-tealLight text-tealDeep" }
+            badge: { text: "☕ Breakfast Included", style: "tag-teal" }
           },
           {
             time: "08:00 hrs",
             title: "Nong Nooch Village Show + Lunch + Sightseeing Bus",
-            summary: "Explore world-famous tropical gardens, Thai cultural shows, and elephant performances with included lunch & SS Bus tour.",
+            summary: "Explore tropical gardens, Thai cultural shows, and elephant performances with included lunch & SS Bus tour.",
             detail: "The Sightseeing Bus (SS Bus) makes exploring the massive French, orchid, and cactus gardens effortless and comfortable for everyone in the group.",
             detailOdia: "ଏଠାରେ ଥିବା ସାଇଟ୍-ସିଇଂ ବସ୍ (SS Bus) ଯୋଗୁଁ ବିଶାଳ ଫୁଲ ଓ କ୍ୟାକ୍ଟସ୍ ବଗିଚା ବୁଲିବା ସମସ୍ତଙ୍କ ପାଇଁ ଅତ୍ୟନ୍ତ ସହଜ ଓ ଆରାମଦାୟକ ହେବ।",
-            badge: { text: "🌿 Sightseeing + Lunch", style: "bg-emerald-100 text-emerald-900" }
+            badge: { text: "🌿 Sightseeing + Lunch", style: "tag-green" }
           },
           {
             time: "18:00 hrs",
@@ -784,7 +1254,7 @@
             summary: "Depart at 18:00 hrs for the glittering 18:30 hrs stage spectacular.",
             detail: "One of Pattaya's most iconic family-friendly musical and dance extravaganzas featuring dazzling costumes and international sets.",
             detailOdia: "ଏହା ପଟ୍ଟାୟାର ଏକ ଅତ୍ୟନ୍ତ ପ୍ରସିଦ୍ଧ ଓ ମନୋରଞ୍ଜନଧର୍ମୀ ସାଂସ୍କୃତିକ ନୃତ୍ୟ-ସଙ୍ଗୀତ କାର୍ଯ୍ୟକ୍ରମ। ସନ୍ଧ୍ୟା ୬:୩୦ ପୂର୍ବରୁ ନିଜ ସିଟ୍‌ରେ ବସିଯାଆନ୍ତୁ।",
-            badge: { text: "🎭 Show at 18:30 hrs", style: "bg-purple-100 text-purple-900" }
+            badge: { text: "🎭 Show at 18:30 hrs", style: "tag-purple" }
           },
           {
             time: "20:00 hrs",
@@ -792,7 +1262,7 @@
             summary: "Authentic Indian dinner after the show, followed by overnight stay at D Beach Pattaya.",
             detail: "Pack your bags tonight if you want a relaxed morning before checking out for Safari World tomorrow at 09:00 hrs.",
             detailOdia: "ଆସନ୍ତାକାଲି ସକାଳ ୯:୦୦ ଟାରେ ହୋଟେଲ ଛାଡ଼ି ସଫାରି ୱାର୍ଲ୍ଡ ଯିବାକୁ ଥିବାରୁ ଆଜି ରାତିରୁ ନିଜର ବ୍ୟାଗ୍ ଗୁଛାଇ ରଖିଲେ ସକାଳେ ସୁବିଧା ହେବ।",
-            badge: { text: "🍛 Indian Dinner", style: "bg-coralLight text-coral" }
+            badge: { text: "🍛 Indian Dinner", style: "tag-coral" }
           }
         ]
       },
@@ -804,7 +1274,7 @@
         title: "Safari Adventure & City Lights",
         vibe: "🦁 Wildlife Safari → Capital City",
         image: "https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1000&q=80",
-        fallbackClass: "bg-fallback-bangkok",
+        fallbackClass: "bg-bangkok",
         overnight: "Ambassador Bangkok",
         events: [
           {
@@ -813,7 +1283,7 @@
             summary: "Enjoy breakfast and prepare luggage for hotel checkout.",
             detail: "Double-check room safes, chargers, and passports before placing bags on the coach.",
             detailOdia: "ବସ୍‌ରେ ବ୍ୟାଗ୍ ରଖିବା ପୂର୍ବରୁ ରୁମ୍ ଲକର୍, ମୋବାଇଲ୍ ଚାର୍ଜର୍ ଏବଂ ପାସପୋର୍ଟ ଭଲ ଭାବେ ଯାଞ୍ଚ କରିନିଅନ୍ତୁ।",
-            badge: { text: "☕ Breakfast Included", style: "bg-tealLight text-tealDeep" }
+            badge: { text: "☕ Breakfast Included", style: "tag-teal" }
           },
           {
             time: "09:00 hrs",
@@ -821,7 +1291,7 @@
             summary: "Full-day open-zoo safari drive and entertaining Marine Park shows with buffet lunch.",
             detail: "Keep cameras ready during the drive-through Safari Park to spot giraffes, zebras, and lions up close from the comfort of your vehicle.",
             detailOdia: "ସଫାରି ପାର୍କ ଭିତରେ ଗାଡ଼ିରେ ବସି ଜିରାଫ, ଜେବ୍ରା ଓ ସିଂହମାନଙ୍କୁ ଖୁବ୍ ପାଖରୁ ଦେଖିପାରିବେ—ଫଟୋ ଉଠାଇବା ପାଇଁ କ୍ୟାମେରା ଓ ଫୋନ୍ ପ୍ରସ୍ତୁତ ରଖନ୍ତୁ।",
-            badge: { text: "🦒 Safari + Lunch", style: "bg-amber-100 text-amber-900" }
+            badge: { text: "🦒 Safari + Lunch", style: "tag-gold" }
           },
           {
             time: "17:00 hrs",
@@ -829,7 +1299,7 @@
             summary: "Arrive in Bangkok and check into your hotel (Standard check-in 14:00 hrs onwards).",
             detail: "Located right on lively Sukhumvit Soi 11, giving the group easy evening stroll options nearby.",
             detailOdia: "ଏହି ହୋଟେଲଟି ବ୍ୟାଙ୍କକ୍‌ର ସୁଖୁମଭିଟ୍ (Sukhumvit Soi 11) ଅଞ୍ଚଳରେ ଅବସ୍ଥିତ, ଯେଉଁଠାରେ ସନ୍ଧ୍ୟାରେ ବୁଲାବୁଲି କରିବା ପାଇଁ ଭଲ ସୁବିଧା ଅଛି।",
-            badge: { text: "🏨 Ambassador Bangkok", style: "bg-marigoldLight text-amber-900" }
+            badge: { text: "🏨 Ambassador Bangkok", style: "tag-gold" }
           },
           {
             time: "20:00 hrs",
@@ -837,7 +1307,7 @@
             summary: "Savor rich Indian flavors in Bangkok before resting for tomorrow's temple tour.",
             detail: "Tip: Set aside modest clothing (covered shoulders & knees) tonight for tomorrow's 09:00 hrs temple visits.",
             detailOdia: "ଜରୁରୀ ସୂଚନା: ଆସନ୍ତାକାଲି ସକାଳ ୯:୦୦ ଟାରେ ମନ୍ଦିର ଦର୍ଶନ ଥିବାରୁ ଆଜି ରାତିରୁ କାନ୍ଧ ଓ ଆଣ୍ଠୁ ଘୋଡ଼ାଇ ରଖୁଥିବା ପୋଷାକ ଅଲଗା ବାହାର କରି ରଖନ୍ତୁ।",
-            badge: { text: "🍛 Indian Dinner", style: "bg-coralLight text-coral" }
+            badge: { text: "🍛 Indian Dinner", style: "tag-coral" }
           }
         ]
       },
@@ -849,7 +1319,7 @@
         title: "Golden Temples & Riverside Shopping",
         vibe: "🛕 Sacred Heritage & Icon Siam",
         image: "https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=1000&q=80",
-        fallbackClass: "bg-fallback-bangkok",
+        fallbackClass: "bg-bangkok",
         overnight: "Ambassador Bangkok",
         events: [
           {
@@ -858,7 +1328,7 @@
             summary: "Morning breakfast at Ambassador Bangkok.",
             detail: "Wear slip-on shoes or sandals that are easy to remove when entering temple prayer halls.",
             detailOdia: "ମନ୍ଦିର ଭିତରକୁ ପ୍ରବେଶ କରିବା ସମୟରେ ଜୋତା ଖୋଲିବାକୁ ପଡ଼େ, ତେଣୁ ସହଜରେ ଖୋଲି ହେଉଥିବା ଚପଲ ବା ଜୋତା ପିନ୍ଧନ୍ତୁ।",
-            badge: { text: "☕ Breakfast Included", style: "bg-tealLight text-tealDeep" }
+            badge: { text: "☕ Breakfast Included", style: "tag-teal" }
           },
           {
             time: "09:00 hrs",
@@ -866,7 +1336,7 @@
             summary: "Visit Wat Traimit (world's largest solid gold Buddha) and the serene Mini Reclining Buddha.",
             detail: "IMPORTANT DRESS CODE: Both men and women must cover shoulders and knees (no sleeveless tops, shorts, or ripped jeans) to enter sacred temple grounds.",
             detailOdia: "ମନ୍ଦିର ପୋଷାକ ନିୟମ: ମନ୍ଦିର ଭିତରକୁ ଯିବା ପାଇଁ ପୁରୁଷ ଓ ମହିଳା ଉଭୟଙ୍କର କାନ୍ଧ ଓ ଆଣ୍ଠୁ ସମ୍ପୂର୍ଣ୍ଣ ଘୋଡ଼ାଇ ହୋଇଥିବା ଜରୁରୀ (ହାଫ୍ ପ୍ୟାଣ୍ଟ ବା ସ୍ଲିଭ୍‌ଲେସ୍ ପୋଷାକ ମନା)।",
-            badge: { text: "👗 Dress Code: Cover Shoulders & Knees", style: "bg-amber-200 text-amber-950" }
+            badge: { text: "👗 Cover Shoulders & Knees", style: "tag-gold" }
           },
           {
             time: "13:00 hrs",
@@ -874,7 +1344,7 @@
             summary: "Indian lunch followed by free shopping time at Bangkok's dazzling riverside luxury mall.",
             detail: "Don't miss Icon Siam's indoor floating market ('SookSiam') on the ground floor—air-conditioned, clean, and amazing for photos and Thai souvenirs!",
             detailOdia: "ଆଇକନ୍ ସିଆମ୍ (Icon Siam) ମଲ୍‌ର ତଳ ମହଲାରେ ଥିବା 'ସୁକ୍‌ସିଆମ୍' ଇନଡୋର୍ ଫ୍ଲୋଟିଂ ମାର୍କେଟ୍ ନିଶ୍ଚୟ ଦେଖନ୍ତୁ—ଫଟୋ ଉଠାଇବା ଓ ଉପହାର କିଣିବା ପାଇଁ ଏହା ବହୁତ ସୁନ୍ଦର।",
-            badge: { text: "🛍️ Lunch + Icon Siam", style: "bg-coralLight text-coral" }
+            badge: { text: "🛍️ Lunch + Icon Siam", style: "tag-coral" }
           },
           {
             time: "20:00 hrs",
@@ -882,7 +1352,7 @@
             summary: "Enjoy dinner at Malgudi Palladian, then return to Ambassador Bangkok.",
             detail: "CRITICAL REMINDER: Tomorrow's breakfast is at 05:00 hrs with a 05:30 hrs airport van departure. Pack all suitcases tonight before sleeping!",
             detailOdia: "ବିଶେଷ ଧ୍ୟାନ ଦିଅନ୍ତୁ: ଆସନ୍ତାକାଲି ଭୋର୍ ୫:୦୦ ଟାରେ ଜଳଖିଆ ଏବଂ ୫:୩୦ ଟାରେ ଏୟାରପୋର୍ଟ ଯିବାକୁ ଗାଡ଼ି ଆସିବ। ତେଣୁ ଆଜି ରାତିରେ ଶୋଇବା ପୂର୍ବରୁ ସମସ୍ତ ବ୍ୟାଗ୍ ପ୍ୟାକ୍ କରିନିଅନ୍ତୁ!",
-            badge: { text: "🍛 Indian Dinner", style: "bg-coralLight text-coral" }
+            badge: { text: "🍛 Indian Dinner", style: "tag-coral" }
           }
         ]
       },
@@ -894,7 +1364,7 @@
         title: "Island Hop to Phuket & FantaSea",
         vibe: "✈️ Tropical Island & Cultural Extravaganza",
         image: "https://images.unsplash.com/photo-1537956965359-7573183d1f57?auto=format&fit=crop&w=1000&q=80",
-        fallbackClass: "bg-fallback-phuket",
+        fallbackClass: "bg-phuket",
         overnight: "Fishermen Harbour Phuket",
         events: [
           {
@@ -903,7 +1373,7 @@
             summary: "Early breakfast at 05:00 hrs; check out at 05:30 hrs for Bangkok Airport.",
             detail: "EARLY MORNING ALERT: Have bags packed the night before and keep liquid bottles/power banks properly packed for domestic flight security.",
             detailOdia: "ସକାଳ ସତର୍କତା: ଫ୍ଲାଇଟ୍ ସୁରକ୍ଷା ଯାଞ୍ଚ ପାଇଁ ପାୱାର୍ ବ୍ୟାଙ୍କ୍ ହ୍ୟାଣ୍ଡ ବ୍ୟାଗ୍‌ରେ ଏବଂ ୧୦୦ ମି.ଲି.ରୁ ଅଧିକ ତରଳ ପଦାର୍ଥ ବଡ଼ ସୁଟକେସ୍‌ରେ ରଖନ୍ତୁ।",
-            badge: { text: "⏰ Early 05:30 Departure", style: "bg-red-100 text-red-900" }
+            badge: { text: "⏰ Early 05:30 Departure", style: "tag-red" }
           },
           {
             time: "09:40 hrs",
@@ -911,7 +1381,7 @@
             summary: "ETD 09:40 hrs from BKK • Arrive Phuket (HKT) at 11:10 hrs.",
             detail: "At 12:00 hrs, meet and greet your Phuket tour guide at arrivals and board your coach into Phuket.",
             detailOdia: "ଦିନ ୧୧:୧୦ ରେ ଫୁକେଟ୍ ବିମାନବନ୍ଦରରେ ପହଞ୍ଚିବା ପରେ ୧୨:୦୦ ଟାରେ ଗାଇଡ୍‌ଙ୍କୁ ଭେଟି ବସ୍ ଯୋଗେ ସହରକୁ ଯିବେ।",
-            badge: { text: "✈️ Flight TG 205 (11:10 ETA)", style: "bg-tealLight text-tealDeep" }
+            badge: { text: "✈️ Flight TG 205 (11:10 ETA)", style: "tag-teal" }
           },
           {
             time: "13:30 hrs",
@@ -919,7 +1389,7 @@
             summary: "13:30 hrs Indian lunch, followed by 14:00 hrs hotel check-in (Standard check-in 15:00 hrs onwards).",
             detail: "Freshen up and relax at Fishermen Harbour Phuket before your evening cultural extravaganza.",
             detailOdia: "ସନ୍ଧ୍ୟାରେ ଫାଣ୍ଟାସି ସୋ' (FantaSea Show) ଯିବା ପୂର୍ବରୁ ହୋଟେଲରେ କିଛି ସମୟ ବିଶ୍ରାମ ନେଇ ସତେଜ ହୋଇଯାଆନ୍ତୁ।",
-            badge: { text: "🍛 Lunch + Hotel Check-in", style: "bg-marigoldLight text-amber-900" }
+            badge: { text: "🍛 Lunch + Hotel Check-in", style: "tag-gold" }
           },
           {
             time: "17:00 hrs",
@@ -927,7 +1397,7 @@
             summary: "Experience Phuket's famous cultural theme park, Las Vegas-style Thai theatrical show, and grand buffet dinner.",
             detail: "Cameras/phones are checked safely before entering the theater auditorium, so take plenty of photos in the illuminated Carnival Village outside first!",
             detailOdia: "ଥିଏଟର ହଲ୍ ଭିତରକୁ ଫୋନ୍ ଓ କ୍ୟାମେରା ନେବା ମନା (ବାହାରେ ସୁରକ୍ଷିତ ଭାବେ ଜମା ରହେ), ତେଣୁ ପ୍ରଥମେ ବାହାରର ସୁନ୍ଦର ଆଲୋକମାଳାରେ ଫଟୋ ଉଠାଇ ନିଅନ୍ତୁ!",
-            badge: { text: "🎪 Show + Dinner Included", style: "bg-purple-100 text-purple-900" }
+            badge: { text: "🎪 Show + Dinner Included", style: "tag-purple" }
           }
         ]
       },
@@ -939,7 +1409,7 @@
         title: "Island Landmarks & Farewell Feast",
         vibe: "🌊 Hilltop Views & Group Celebration",
         image: "https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=1000&q=80",
-        fallbackClass: "bg-fallback-phuket",
+        fallbackClass: "bg-phuket",
         overnight: "Fishermen Harbour Phuket",
         events: [
           {
@@ -948,7 +1418,7 @@
             summary: "Leisurely island breakfast at Fishermen Harbour Phuket.",
             detail: "Apply sunscreen and bring hats/sunglasses for today's scenic Phuket sightseeing.",
             detailOdia: "ଆଜି ଫୁକେଟ୍ ବୁଲିବା ସମୟରେ ଖରା ପାଇଁ ସନ୍‌ସ୍କ୍ରିନ୍ ଲଗାନ୍ତୁ ଏବଂ ସାଙ୍ଗରେ ଟୋପି ଓ ସନ୍‌ଗ୍ଲାସ୍ ରଖନ୍ତୁ।",
-            badge: { text: "☕ Breakfast Included", style: "bg-tealLight text-tealDeep" }
+            badge: { text: "☕ Breakfast Included", style: "tag-teal" }
           },
           {
             time: "09:00 hrs",
@@ -956,7 +1426,7 @@
             summary: "Explore Phuket viewpoints, Sino-Portuguese charm, and the iconic hilltop Big Buddha.",
             detail: "GUIDE TIP: Confirm Big Buddha hilltop access with your tour guide on the morning of Day 6, as local weather/site conditions occasionally adjust viewpoint stops.",
             detailOdia: "ଗାଇଡ୍ ପରାମର୍ଶ: ପାଗ ବା ସ୍ଥାନୀୟ ପରିସ୍ଥିତି ଅନୁଯାୟୀ ବିଗ୍ ବୁଦ୍ଧ (Big Buddha) ପାହାଡ଼ ଉପରକୁ ଯିବା ରାସ୍ତା ବେଳେବେଳେ ବଦଳିପାରେ, ତେଣୁ ସକାଳେ ଗାଇଡ୍‌ଙ୍କଠାରୁ ବୁଝିନିଅନ୍ତୁ।",
-            badge: { text: "🗿 Island Sightseeing", style: "bg-sky-100 text-sky-900" }
+            badge: { text: "🗿 Island Sightseeing", style: "tag-teal" }
           },
           {
             time: "13:00 hrs",
@@ -964,7 +1434,7 @@
             summary: "13:00 hrs Indian lunch followed by 14:00 hrs Tiger Kingdom (walk-around only).",
             detail: "Your itinerary includes general walk-around admission at Tiger Kingdom to view the tigers safely along the walkways.",
             detailOdia: "ଟାଇଗର୍ କିଙ୍ଗଡମ୍‌ରେ ଚଲାପଥ ଦେଇ ବାଘମାନଙ୍କୁ ନିରାପଦରେ ଦେଖିବାର ସୁବିଧା (Walk-around only) ଏହି ଟୁର୍‌ରେ ଅନ୍ତର୍ଭୁକ୍ତ ଅଛି।",
-            badge: { text: "🐅 Lunch + Walk-Around", style: "bg-amber-100 text-amber-900" }
+            badge: { text: "🐅 Lunch + Walk-Around", style: "tag-gold" }
           },
           {
             time: "20:00 hrs",
@@ -972,7 +1442,7 @@
             summary: "Celebrate the final night of your Thailand adventure together!",
             detail: "Toast to a wonderful trip with friends and pack your duty-free souvenirs tonight for tomorrow's 08:30 hrs checkout.",
             detailOdia: "ସାଙ୍ଗମାନଙ୍କ ସହ ଥାଇଲ୍ୟାଣ୍ଡ ଯାତ୍ରାର ଶେଷ ରାତ୍ରିଭୋଜନ ଉପଭୋଗ କରନ୍ତୁ ଏବଂ ଆସନ୍ତାକାଲି ସକାଳ ୮:୩୦ ଚେକ୍-ଆଉଟ୍ ପାଇଁ ଆଜି ରାତିରୁ ବ୍ୟାଗ୍ ସଜାଡ଼ି ରଖନ୍ତୁ।",
-            badge: { text: "🥂 Farewell Indian Dinner", style: "bg-coralLight text-coral" }
+            badge: { text: "🥂 Farewell Indian Dinner", style: "tag-coral" }
           }
         ]
       },
@@ -984,7 +1454,7 @@
         title: "Morning Coffee & Fond Farewell",
         vibe: "🏡 Homeward Bound with Memories",
         image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80",
-        fallbackClass: "bg-fallback-phuket",
+        fallbackClass: "bg-phuket",
         overnight: "Home Sweet Home",
         events: [
           {
@@ -993,7 +1463,7 @@
             summary: "Final Thai holiday breakfast at Fishermen Harbour Phuket.",
             detail: "Keep passports, boarding passes, and any leftover Thai Baht or duty-free receipts handy.",
             detailOdia: "ପାସପୋର୍ଟ, ବୋର୍ଡିଂ ପାସ୍ ଏବଂ ବଳକା ଥାଇ ବାଟ୍ (Thai Baht) ଟଙ୍କା ହ୍ୟାଣ୍ଡ ବ୍ୟାଗ୍‌ରେ ହାତପାଆନ୍ତାରେ ରଖନ୍ତୁ।",
-            badge: { text: "☕ Breakfast Included", style: "bg-tealLight text-tealDeep" }
+            badge: { text: "☕ Breakfast Included", style: "tag-teal" }
           },
           {
             time: "08:30 hrs",
@@ -1001,7 +1471,7 @@
             summary: "Transfer to Phuket International Airport for flight 6E 1494 departing at 12:35 hrs.",
             detail: "End of itinerary services. Wishing your parents and their friends a smooth, safe flight home to India!",
             detailOdia: "ଆପଣଙ୍କ ଯାତ୍ରା ଏଠାରେ ସମାପ୍ତ ହେଉଛି। ଆପଣଙ୍କ ପିତାମାତା ଏବଂ ତାଙ୍କ ବନ୍ଧୁମାନଙ୍କର ଭାରତ ଫେରିବା ଯାତ୍ରା ଶୁଭ ଓ ନିରାପଦ ହେଉ!",
-            badge: { text: "✈️ Flight 6E 1494 • ETD 12:35", style: "bg-tealDeep text-white" }
+            badge: { text: "✈️ Flight 6E 1494 • ETD 12:35", style: "tag-teal" }
           }
         ]
       }
@@ -1010,7 +1480,6 @@
     let activeCityFilter = 'all';
     let activeDayFilter = 'all';
 
-    // Render Day Cards with Bilingual English + Odia Tips
     function renderItinerary() {
       const container = document.getElementById('itinerary-cards-container');
       container.innerHTML = '';
@@ -1023,38 +1492,34 @@
 
       filtered.forEach(dayObj => {
         const card = document.createElement('article');
-        card.className = 'bg-white rounded-3xl shadow-md border border-slate-200/80 overflow-hidden panel-animate';
+        card.className = 'day-card';
 
         let eventsHtml = '';
-        dayObj.events.forEach((ev) => {
+        dayObj.events.forEach(ev => {
           const badgeHtml = ev.badge
-            ? `<span class="inline-block mt-2 text-xs font-extrabold px-2.5 py-1 rounded-lg ${ev.badge.style}">${ev.badge.text}</span>`
+            ? `<span class="event-tag ${ev.badge.style}">${ev.badge.text}</span>`
             : '';
 
           const odiaBlockHtml = ev.detailOdia
-            ? `<div class="mt-2 pt-2 border-t border-amber-900/10 font-odia text-slate-800 leading-relaxed">
-                 <span class="inline-block text-[11px] font-bold text-coral bg-white/80 px-2 py-0.5 rounded mb-1">ଓଡ଼ିଆ ଟିପ୍ପଣୀ (Odia Tip):</span>
+            ? `<div class="odia-box">
+                 <span class="odia-label">ଓଡ଼ିଆ ଟିପ୍ପଣୀ (Odia Tip):</span>
                  <div>${ev.detailOdia}</div>
                </div>`
             : '';
 
           eventsHtml += `
-            <div onclick="toggleEventDetail(this)" class="group cursor-pointer rounded-2xl p-3.5 transition-all hover:bg-sandWarm/70 border border-transparent hover:border-amber-900/10">
-              <div class="flex items-start gap-3.5">
-                <div class="w-20 shrink-0 pt-0.5">
-                  <span class="inline-block text-xs font-extrabold text-tealDeep bg-tealLight px-2.5 py-1 rounded-lg whitespace-nowrap">
-                    ${ev.time}
-                  </span>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-start justify-between gap-2">
-                    <h4 class="font-bold text-slateRich text-base leading-snug">${ev.title}</h4>
-                    <svg class="chevron w-4 h-4 text-slate-400 shrink-0 mt-1 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            <div onclick="toggleEventDetail(this)" class="event-item">
+              <div class="event-row">
+                <span class="time-pill">${ev.time}</span>
+                <div class="event-body">
+                  <div class="event-head">
+                    <h4 class="event-title">${ev.title}</h4>
+                    <span class="chevron" style="color:#94A3B8; font-size:0.75rem;">▼</span>
                   </div>
-                  <p class="text-sm text-slate-600 mt-1 leading-relaxed">${ev.summary}</p>
+                  <p class="event-summary">${ev.summary}</p>
                   ${badgeHtml}
-                  <div class="event-detail hidden mt-3 pt-2.5 border-t border-dashed border-amber-900/15 text-xs text-slate-700 bg-marigoldLight/75 p-3 rounded-xl leading-relaxed">
-                    <div><strong class="text-tealDeep">💡 Helpful Tip:</strong> ${ev.detail}</div>
+                  <div class="event-detail hidden">
+                    <div><strong style="color:#0F4C5C;">💡 Helpful Tip:</strong> ${ev.detail}</div>
                     ${odiaBlockHtml}
                   </div>
                 </div>
@@ -1064,97 +1529,61 @@
         });
 
         card.innerHTML = `
-          <!-- Scenic Magazine Header Image -->
-          <div class="relative h-44 ${dayObj.fallbackClass}">
-            <img src="${dayObj.image}" alt="${dayObj.title}" onerror="this.style.display='none'" class="w-full h-full object-cover object-center"/>
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0B2E38] via-[#0B2E38]/40 to-black/15"></div>
-
-            <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
-              <span class="bg-white/95 text-tealDeep text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">
-                DAY ${dayObj.day} • ${dayObj.date}
-              </span>
-              <span class="bg-tealDeep/90 backdrop-blur-sm text-amber-200 border border-white/20 text-xs font-bold px-3 py-1 rounded-full">
-                ${dayObj.cityLabel}
-              </span>
+          <div class="day-banner ${dayObj.fallbackClass}">
+            <img src="${dayObj.image}" alt="${dayObj.title}" onerror="this.style.display='none'"/>
+            <div class="day-banner-overlay"></div>
+            <div class="day-banner-top">
+              <span class="badge-day">DAY ${dayObj.day} • ${dayObj.date}</span>
+              <span class="badge-city">${dayObj.cityLabel}</span>
             </div>
-
-            <div class="absolute bottom-3.5 left-4 right-4 text-white">
-              <div class="text-xs font-bold text-amber-200 mb-0.5">${dayObj.vibe}</div>
-              <h3 class="font-serif text-xl sm:text-2xl font-bold leading-tight drop-shadow-sm">${dayObj.title}</h3>
+            <div class="day-banner-bottom">
+              <div class="day-vibe">${dayObj.vibe}</div>
+              <h3 class="day-title">${dayObj.title}</h3>
             </div>
           </div>
-
-          <!-- Timeline Events -->
-          <div class="p-3 divide-y divide-slate-100">
-            ${eventsHtml}
-          </div>
-
-          <!-- Overnight Footer Banner -->
-          <div class="bg-sandWarm px-5 py-3 border-t border-amber-900/10 flex items-center justify-between text-xs font-bold text-tealDeep">
+          <div class="events-list">${eventsHtml}</div>
+          <div class="overnight-bar">
             <span>🌙 Overnight Stay • ରାତ୍ରି ରହଣି</span>
-            <span class="text-slateRich">${dayObj.overnight}</span>
+            <span style="color:#1E293B;">${dayObj.overnight}</span>
           </div>
         `;
-
         container.appendChild(card);
       });
     }
 
-    // Expand/Collapse Activity Card Tip
     function toggleEventDetail(el) {
       const detail = el.querySelector('.event-detail');
       const chevron = el.querySelector('.chevron');
       if (!detail) return;
       const isHidden = detail.classList.contains('hidden');
       detail.classList.toggle('hidden', !isHidden);
-      if (chevron) {
-        chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-      }
+      if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
     }
 
-    // Main 4-Tab Navigation
     function switchMainTab(tabId, btn) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('panel-' + tabId).classList.remove('hidden');
 
-      document.querySelectorAll('.main-tab-btn').forEach(b => {
-        b.classList.remove('active', 'bg-tealDeep', 'text-white', 'shadow');
-        b.classList.add('text-slate-600');
-      });
-      btn.classList.add('active', 'bg-tealDeep', 'text-white', 'shadow');
-      btn.classList.remove('text-slate-600');
+      document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
     }
 
-    // Filter by City
     function filterByCity(city, btn) {
       activeCityFilter = city;
       activeDayFilter = 'all';
 
-      document.querySelectorAll('.city-filter-btn').forEach(b => {
-        b.classList.remove('active', 'bg-coral', 'text-white', 'shadow-sm');
-        b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-      });
-      btn.classList.add('active', 'bg-coral', 'text-white', 'shadow-sm');
-      btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+      document.querySelectorAll('.city-filter-btn').forEach(b => b.classList.remove('active-coral'));
+      btn.classList.add('active-coral');
 
-      // Reset day pills
       document.querySelectorAll('.day-pill').forEach((p, i) => {
-        if (i === 0) {
-          p.classList.add('active', 'bg-tealDeep', 'text-white', 'shadow-sm');
-          p.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-        } else {
-          p.classList.remove('active', 'bg-tealDeep', 'text-white', 'shadow-sm');
-          p.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-        }
+        p.classList.toggle('active', i === 0);
       });
-
       renderItinerary();
     }
 
-    // Jump from Hero Route Card directly to City
     function jumpToCity(city) {
-      const itineraryTabBtn = document.querySelector('.main-tab-btn');
-      switchMainTab('itinerary', itineraryTabBtn);
+      const firstTab = document.querySelector('.main-tab-btn');
+      switchMainTab('itinerary', firstTab);
 
       const cityBtns = document.querySelectorAll('.city-filter-btn');
       const map = { all: 0, pattaya: 1, bangkok: 2, phuket: 3 };
@@ -1164,77 +1593,55 @@
       document.getElementById('panel-itinerary').scrollIntoView({ behavior: 'smooth' });
     }
 
-    // Filter Single Day
     function selectSingleDay(day, btn) {
       activeDayFilter = day;
       if (day !== 'all') {
         activeCityFilter = 'all';
         document.querySelectorAll('.city-filter-btn').forEach((b, i) => {
-          if (i === 0) {
-            b.classList.add('active', 'bg-coral', 'text-white', 'shadow-sm');
-            b.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-          } else {
-            b.classList.remove('active', 'bg-coral', 'text-white', 'shadow-sm');
-            b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-          }
+          b.classList.toggle('active-coral', i === 0);
         });
       }
-
-      document.querySelectorAll('.day-pill').forEach(p => {
-        p.classList.remove('active', 'bg-tealDeep', 'text-white', 'shadow-sm');
-        p.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-      });
-      btn.classList.add('active', 'bg-tealDeep', 'text-white', 'shadow-sm');
-      btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-
+      document.querySelectorAll('.day-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
       renderItinerary();
     }
 
-    // Font Size Toggle (A / A+) for Parents
     function toggleFontSize() {
-      const htmlEl = document.documentElement;
-      const isLarge = htmlEl.classList.toggle('large-text');
-      const btn = document.getElementById('font-toggle-btn');
-      btn.textContent = isLarge ? 'A+ ON' : 'A / A+';
+      const isLarge = document.documentElement.classList.toggle('large-text');
+      document.getElementById('font-toggle-btn').textContent = isLarge ? 'A+ ON' : 'A / A+';
       showToast(isLarge ? 'Extra Large Text Enabled' : 'Standard Text Size');
     }
 
-    // Toast & Clipboard Copy (using document.execCommand('copy') for iframe compatibility)
     let toastTimer = null;
     function showToast(msg) {
       const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toast-msg');
-      if (!toast || !msgEl) return;
-      msgEl.textContent = msg;
-      toast.classList.remove('opacity-0');
-      toast.classList.add('opacity-100');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0');
-      }, 2200);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
     }
 
     function copyText(text) {
       try {
-        const tempInput = document.createElement('textarea');
-        tempInput.value = text;
-        tempInput.style.position = 'fixed';
-        tempInput.style.left = '-9999px';
-        document.body.appendChild(tempInput);
-        tempInput.select();
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
         document.execCommand('copy');
-        document.body.removeChild(tempInput);
-        showToast('Copied: ' + text);
-      } catch (err) {
-        showToast('Unable to copy text');
+        document.body.removeChild(temp);
+        showToast('✓ Copied: ' + text);
+      } catch (e) {
+        showToast('Unable to copy');
       }
     }
 
-    // Smart Travel Kit Checklist with Bilingual English + Odia Descriptions & LocalStorage Persistence
+    // Packing Checklist
     const checklistItems = [
       {
-        title: "Passports (valid 6+ months) & Visa / TDAC documents",
+        title: "Passports (valid 6+ months) & Visa / Arrival documents",
         sub: "Keep printed & WhatsApp copies handy",
         odia: "ପାସପୋର୍ଟ (୬ ମାସରୁ ଅଧିକ ବୈଧତା ଥିବା) ଏବଂ ଭିସା / ଫ୍ଲାଇଟ୍ କାଗଜପତ୍ରର ପ୍ରିଣ୍ଟ ଓ ହ୍ୱାଟସ୍‌ଆପ୍ କପି ସାଙ୍ଗରେ ରଖନ୍ତୁ।"
       },
@@ -1244,13 +1651,13 @@
         odia: "ଥାଇ ବାଟ୍ (Thai Baht) ନଗଦ ଟଙ୍କା ଓ ଫୋରେକ୍ସ/କ୍ରେଡିଟ୍ କାର୍ଡ (ମାର୍କେଟ୍ ପାଇଁ ୨୦, ୫୦ ଓ ୧୦୦ ବାଟ୍ ନୋଟ୍ ସୁବିଧାଜନକ)।"
       },
       {
-        title: "Universal travel adapter (Type A/B/C) & power bank",
-        sub: "Thailand uses flat 2-pin & round 2-pin sockets",
+        title: "Universal travel adapter & power bank",
+        sub: "Keep power banks inside cabin/hand luggage only",
         odia: "ୟୁନିଭର୍ସାଲ୍ ଟ୍ରାଭେଲ୍ ଆଡାପ୍ଟର୍ ଏବଂ ପାୱାର୍ ବ୍ୟାଙ୍କ୍ (ପାୱାର୍ ବ୍ୟାଙ୍କ୍ କେବଳ ହ୍ୟାଣ୍ଡ ବ୍ୟାଗ୍‌ରେ ରଖିବେ)।"
       },
       {
         title: "Temple-modest outfits for Day 4 Bangkok Tour",
-        sub: "Shirts with sleeves + full trousers/long skirts (cover knees & shoulders)",
+        sub: "Cover shoulders & knees (no shorts or sleeveless tops)",
         odia: "୪ର୍ଥ ଦିନ ବ୍ୟାଙ୍କକ୍ ମନ୍ଦିର ଦର୍ଶନ ପାଇଁ କାନ୍ଧ ଓ ଆଣ୍ଠୁ ଘୋଡ଼ାଇ ରଖୁଥିବା ପୋଷାକ (ଫୁଲ୍ ପ୍ୟାଣ୍ଟ / ଶାଢ଼ୀ / ସାଲୱାର୍)।"
       },
       {
@@ -1259,7 +1666,7 @@
         odia: "ଆରାମଦାୟକ ଚାଲିବା ଜୋତା ଏବଂ ମନ୍ଦିରରେ ସହଜରେ ଖୋଲି ହେଉଥିବା ଚପଲ।"
       },
       {
-        title: "Sunglasses, sunhat & high-SPF sunscreen",
+        title: "Sunglasses, sunhat & sunscreen",
         sub: "Sunny coastal weather in Pattaya & Phuket",
         odia: "ପଟ୍ଟାୟା ଓ ଫୁକେଟ୍‌ର ଖରା ପାଇଁ ସନ୍‌ଗ୍ଲାସ୍, ଟୋପି ଏବଂ ସନ୍‌ସ୍କ୍ରିନ୍ ଲୋସନ୍।"
       },
@@ -1275,8 +1682,9 @@
       }
     ];
 
-    const CHECKLIST_KEY = 'sawasdee_thailand_prep_v3_odia';
-    let checkedState = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || '{}');
+    const CHECKLIST_KEY = 'sawasdee_thailand_offline_prep_v1';
+    let checkedState = {};
+    try { checkedState = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || '{}'); } catch (e) {}
 
     function renderChecklist() {
       const listEl = document.getElementById('checklist-list');
@@ -1288,31 +1696,28 @@
         if (isDone) doneCount++;
 
         const row = document.createElement('label');
-        row.className = 'flex items-start gap-3.5 py-3.5 cursor-pointer select-none';
+        row.className = 'check-row';
         row.innerHTML = `
-          <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheckItem(${idx}, this.checked)"
-            class="w-5 h-5 mt-0.5 rounded-md accent-tealDeep shrink-0 cursor-pointer" />
-          <div class="flex-1 ${isDone ? 'line-through opacity-55' : ''}">
-            <div class="font-bold text-sm text-slateRich">${item.title}</div>
-            <div class="text-xs text-slate-500 mt-0.5">${item.sub}</div>
-            <div class="text-xs font-odia text-tealDeep/90 mt-1 leading-relaxed">${item.odia}</div>
+          <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheckItem(${idx}, this.checked)" />
+          <div style="flex:1;" class="${isDone ? 'done-text' : ''}">
+            <div style="font-weight:700; font-size:0.9rem;">${item.title}</div>
+            <div class="sec-sub">${item.sub}</div>
+            <div class="font-odia" style="font-size:0.78rem; color:#0F4C5C; margin-top:3px; line-height:1.45;">${item.odia}</div>
           </div>
         `;
         listEl.appendChild(row);
       });
 
       document.getElementById('checklist-counter').textContent = `${doneCount} / ${checklistItems.length}`;
-      const pct = Math.round((doneCount / checklistItems.length) * 100);
-      document.getElementById('checklist-progress').style.width = pct + '%';
+      document.getElementById('checklist-progress').style.width = Math.round((doneCount / checklistItems.length) * 100) + '%';
     }
 
     function toggleCheckItem(idx, val) {
       checkedState[idx] = val;
-      localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checkedState));
+      try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checkedState)); } catch (e) {}
       renderChecklist();
     }
 
-    // Initialize App
     renderItinerary();
     renderChecklist();
   </script>

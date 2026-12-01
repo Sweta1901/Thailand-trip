@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Sawasdee Thailand — Offline Resort Travel Companion</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Thailand Trip">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1616,6 +1620,30 @@
 
     renderItinerary();
     renderChecklist();
+  </script>
+
+  <!-- Offline status badge: turns green once everything is saved on the phone -->
+  <div id="offline-badge" style="position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:9999; padding:7px 14px; border-radius:999px; font:600 0.78rem 'Plus Jakarta Sans',sans-serif; background:#6c757d; color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.18); transition:opacity .6s; pointer-events:none;">⏳ Saving for offline…</div>
+  <script>
+    (function () {
+      var badge = document.getElementById('offline-badge');
+      function ready() {
+        badge.style.background = '#2a9d8f';
+        badge.textContent = '✓ Ready offline';
+        setTimeout(function () { badge.style.opacity = '0'; }, 4000);
+      }
+      if (!('serviceWorker' in navigator)) {
+        badge.textContent = 'Offline not supported on this browser';
+        return;
+      }
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {
+          badge.style.background = '#c0392b';
+          badge.textContent = 'Offline setup failed — reopen with internet';
+        });
+        navigator.serviceWorker.ready.then(ready);
+      });
+    })();
   </script>
 </body>
 </html>

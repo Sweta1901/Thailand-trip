@@ -3,7 +3,7 @@
 // After that, everything opens from the phone's storage, even in airplane mode.
 // If you change index.html later, bump CACHE_VERSION so phones pick up the new copy.
 
-const CACHE_VERSION = 'thailand-trip-v1';
+const CACHE_VERSION = 'thailand-trip-v2';
 
 const LOCAL_FILES = [
   './',
@@ -29,34 +29,66 @@ const PHOTOS = [
   'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=1000&q=80'
 ];
 
-// Save a cross-site file. Photos are saved in "no-cors" mode, the same way an <img> tag loads them.
-async function saveRemote(cache, url, noCors) {
-  try {
-    const req = noCors ? new Request(url, { mode: 'no-cors' }) : new Request(url);
-    const res = await fetch(req);
-    if (res.ok || res.type === 'opaque') await cache.put(req, res);
-    return res;
-  } catch (e) {
-    return null; // one missing photo should not block offline use of the rest
-  }
+// Download with a time limit, so one slow photo can never freeze the whole setup.
+function fetchWithTimeout(req, ms) {
+  return Promise.race([
+    fetch(req),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+  ]);
 }
 
+// Save one cross-site file unless it's already saved. Returns true if it's in storage.
+async function saveRemote(cache, url, noCors) {
+  const req = noCors ? new Request(url, { mode: 'no-cors' }) : new Request(url);
+  if (await cache.match(req, { ignoreVary: true })) return true;
+  try {
+    const res = await fetchWithTimeout(req, 20000);
+    if (res.ok || res.type === 'opaque') { await cache.put(req, res.clone()); return true; }
+  } catch (e) {}
+  return false;
+}
+
+// Save fonts and photos. Safe to run again: already-saved files are skipped.
+async function warmUp() {
+  const cache = await caches.open(CACHE_VERSION);
+  let fontsOk = true;
+  try {
+    const cssReq = new Request(FONT_CSS);
+    let cssRes = await cache.match(cssReq, { ignoreVary: true });
+    if (!cssRes) {
+      cssRes = await fetchWithTimeout(cssReq, 15000);
+      if (cssRes.ok) await cache.put(cssReq, cssRes.clone());
+    }
+    const css = await cssRes.text();
+    const fontUrls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map((m) => m[1]);
+    const results = await Promise.all(fontUrls.map((u) => saveRemote(cache, u, false)));
+    fontsOk = results.every(Boolean);
+  } catch (e) { fontsOk = false; }
+  const photoResults = await Promise.all(PHOTOS.map((u) => saveRemote(cache, u, true)));
+  const photosSaved = photoResults.filter(Boolean).length;
+  return { photosSaved, photosTotal: PHOTOS.length, fontsOk };
+}
+
+let warmUpPromise = null;
+function ensureWarmUp() {
+  if (!warmUpPromise) warmUpPromise = warmUp().finally(() => { setTimeout(() => { warmUpPromise = null; }, 1000); });
+  return warmUpPromise;
+}
+
+// Install = save only the page itself (small and quick), so offline works straight away.
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    await cache.addAll(LOCAL_FILES); // the page itself must be saved
-
-    // Fonts: save the stylesheet, then every font file it points to
-    const cssRes = await saveRemote(cache, FONT_CSS, false);
-    if (cssRes && cssRes.ok) {
-      const css = await cssRes.clone().text();
-      const fontUrls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map((m) => m[1]);
-      await Promise.all(fontUrls.map((u) => saveRemote(cache, u, false)));
-    }
-
-    await Promise.all(PHOTOS.map((u) => saveRemote(cache, u, true)));
+    await cache.addAll(LOCAL_FILES);
     await self.skipWaiting();
   })());
+});
+
+// The page asks "are photos and fonts saved yet?" and gets a progress report back.
+self.addEventListener('message', (event) => {
+  if (event.data === 'offline-status' && event.source) {
+    event.waitUntil(ensureWarmUp().then((status) => event.source.postMessage({ type: 'offline-status', ...status })));
+  }
 });
 
 self.addEventListener('activate', (event) => {

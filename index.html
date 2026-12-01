@@ -1627,10 +1627,30 @@
   <script>
     (function () {
       var badge = document.getElementById('offline-badge');
-      function ready() {
-        badge.style.background = '#2a9d8f';
-        badge.textContent = '✓ Ready offline';
-        setTimeout(function () { badge.style.opacity = '0'; }, 4000);
+      var finished = false;
+      function show(bg, text, hide) {
+        badge.style.opacity = '1';
+        badge.style.background = bg;
+        badge.textContent = text;
+        if (hide) setTimeout(function () { badge.style.opacity = '0'; }, 5000);
+      }
+      navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', function (e) {
+        if (!e.data || e.data.type !== 'offline-status') return;
+        finished = true;
+        var missing = e.data.photosTotal - e.data.photosSaved;
+        if (missing === 0) {
+          show('#2a9d8f', '✓ Ready offline', true);
+        } else {
+          show('#d68c1f', '✓ Works offline — ' + missing + ' photo(s) still to save. Reopen on Wi-Fi later', true);
+        }
+      });
+      function ready(reg) {
+        show('#6c757d', '⏳ Saving photos for offline…', false);
+        if (reg.active) reg.active.postMessage('offline-status');
+        // Safety net: the page itself is already saved, so never leave the badge spinning forever.
+        setTimeout(function () {
+          if (!finished) show('#d68c1f', '✓ Works offline — some photos may still be saving', true);
+        }, 60000);
       }
       if (!('serviceWorker' in navigator)) {
         badge.textContent = 'Offline not supported on this browser';

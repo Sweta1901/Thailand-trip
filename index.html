@@ -631,6 +631,19 @@
   @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
   @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
   @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  /* ===== Live trip status (countdown / today / next up) ===== */
+  .trip-status { margin: 0.85rem 0.75rem 0; padding: 1rem 1.1rem; border-radius: 1.5rem; background: #fff;
+    border: 1px solid rgba(15,76,92,.12); box-shadow: 0 6px 20px rgba(15,76,92,.08); }
+  .trip-status .ts-head { font-family: var(--font-serif); font-size: 1.3rem; font-weight: 700; color: #0F4C5C; line-height: 1.25; }
+  .trip-status .ts-sub { margin-top: .2rem; font-size: .88rem; color: #475569; }
+  .trip-status .ts-next { margin-top: .8rem; padding: .75rem .85rem; border-radius: .9rem; background: #FEF6E6; border-left: 4px solid #E39E21; }
+  .trip-status .ts-label { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #B7791F; }
+  .trip-status .ts-title { margin-top: .15rem; font-weight: 700; color: #1E293B; font-size: .98rem; }
+  .trip-status .ts-time { margin-top: .2rem; font-size: .85rem; color: #0F4C5C; font-weight: 600; }
+  .trip-status .ts-clock { margin-top: .7rem; font-size: .8rem; color: #64748B; }
+  .trip-status .ts-odia { font-family: var(--font-odia); font-size: .82rem; color: #0F4C5C; margin-top: .15rem; }
+  .event-item.is-next { outline: 2px solid #E39E21; outline-offset: 2px; border-radius: .9rem; background: #FFFBF2; }
+  .next-flag { display: inline-block; margin-bottom: .25rem; padding: .1rem .5rem; border-radius: 999px; background: #E39E21; color: #fff; font-size: .68rem; font-weight: 800; letter-spacing: .05em; }
 </style>
 </head>
 <body>
@@ -702,6 +715,9 @@
         </div>
       </div>
     </section>
+
+    <!-- Live trip status: countdown before the trip, today's day + next activity during it -->
+    <section id="trip-status" class="trip-status" aria-live="polite"></section>
 
     <!-- Primary 4-Tab Navigation Bar -->
     <nav class="nav-wrap" aria-label="Travel Guide Sections">
@@ -906,7 +922,7 @@
       <div class="pad-card" style="background:linear-gradient(135deg, #FEF6E6 0%, #FDECE8 100%); margin-top:0;">
         <div style="font-size:0.72rem; font-weight:800; color:#E06D53; text-transform:uppercase;">Comfort Food Abroad</div>
         <h2 class="sec-title" style="margin-top:0.2rem;">Scheduled Indian Dining</h2>
-        <p class="sec-sub">All 9 scheduled Indian lunches &amp; dinners organized by city.</p>
+        <p class="sec-sub">All 8 scheduled Indian lunches &amp; dinners organized by city.</p>
       </div>
 
       <div class="pad-card">
@@ -950,10 +966,10 @@
         <div class="dining-row">
           <div>
             <div style="font-size:0.72rem; font-weight:800; color:#E06D53;">DAY 4 • 07 DEC • 20:00 HRS (DINNER)</div>
-            <div style="font-weight:800; font-size:1rem; margin-top:0.15rem;">Malgudi Palladian</div>
+            <div style="font-weight:800; font-size:1rem; margin-top:0.15rem;">Malgudi Palladium</div>
             <div class="sec-sub">Relaxing Indian dinner after Icon Siam shopping.</div>
           </div>
-          <button onclick="copyText('Malgudi Palladian Restaurant, Bangkok')" class="copy-btn">Copy</button>
+          <button onclick="copyText('Malgudi Palladium Restaurant, Bangkok')" class="copy-btn">Copy</button>
         </div>
       </div>
 
@@ -1247,8 +1263,8 @@
           },
           {
             time: "20:00 hrs",
-            title: "Dinner at Malgudi Palladian",
-            summary: "Enjoy dinner at Malgudi Palladian, then return to Ambassador Bangkok.",
+            title: "Dinner at Malgudi Palladium",
+            summary: "Enjoy dinner at Malgudi Palladium, then return to Ambassador Bangkok.",
             detail: "CRITICAL REMINDER: Tomorrow's breakfast is at 05:00 hrs with a 05:30 hrs airport van departure. Pack all suitcases tonight before sleeping!",
             detailOdia: "ବିଶେଷ ଧ୍ୟାନ ଦିଅନ୍ତୁ: ଆସନ୍ତାକାଲି ଭୋର୍ ୫:୦୦ ଟାରେ ଜଳଖିଆ ଏବଂ ୫:୩୦ ଟାରେ ଏୟାରପୋର୍ଟ ଯିବାକୁ ଗାଡ଼ି ଆସିବ। ତେଣୁ ଆଜି ରାତିରେ ଶୋଇବା ପୂର୍ବରୁ ସମସ୍ତ ବ୍ୟାଗ୍ ପ୍ୟାକ୍ କରିନିଅନ୍ତୁ!",
             badge: { text: "🍛 Indian Dinner", style: "tag-coral" }
@@ -1442,8 +1458,10 @@
           </div>
           <div class="events-list">${eventsHtml}</div>
           <div class="overnight-bar">
-            <span>🌙 Overnight Stay • ରାତ୍ରି ରହଣି</span>
-            <span style="color:#1E293B;">${dayObj.overnight}</span>
+            ${dayObj.day === 7
+              ? '<span>🏡 Welcome Back Home!</span>'
+              : `<span>🌙 Overnight Stay • ରାତ୍ରି ରହଣି</span>
+            <span style="color:#1E293B;">${dayObj.overnight}</span>`}
           </div>
         `;
         container.appendChild(card);
@@ -1620,6 +1638,154 @@
 
     renderItinerary();
     renderChecklist();
+  </script>
+
+  <script>
+    // =========================================================================
+    // LIVE TRIP STATUS — works offline (uses the phone's clock only).
+    // All times are worked out in THAILAND time (UTC+7), whatever the phone's
+    // time zone is set to. India time (UTC+5:30) is shown alongside.
+    // =========================================================================
+    (function () {
+      var TRIP_YEAR = 2026, TRIP_MONTH = 11; // December (0-based month)
+      var FIRST_DAY = 4, LAST_DAY = 10;
+      var THAI_OFFSET = 7 * 60, INDIA_OFFSET = 5 * 60 + 30; // minutes from UTC
+
+      // Extra moments that aren't separate rows in the itinerary but matter for "Next up"
+      var extraMoments = {
+        5: [ { time: "09:40 hrs", title: "Flight TG 205 departs Bangkok → Phuket" },
+             { time: "11:10 hrs", title: "Land in Phuket (HKT)" },
+             { time: "12:00 hrs", title: "Meet & greet with Phuket guide, then bus to Phuket" } ],
+        2: [ { time: "18:30 hrs", title: "Alcazar Show starts" } ],
+        7: [ { time: "12:35 hrs", title: "Flight 6E 1494 departs Phuket → Kolkata" } ]
+      };
+
+      function thaiNow() {
+        var d = new Date(Date.now() + THAI_OFFSET * 60000);
+        return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(),
+                 mins: d.getUTCHours() * 60 + d.getUTCMinutes() };
+      }
+      function toMins(t) { var m = /(\d{1,2}):(\d{2})/.exec(t); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+      function fmt(mins) {
+        mins = ((mins % 1440) + 1440) % 1440;
+        var h = Math.floor(mins / 60), m = mins % 60;
+        var ap = h < 12 ? 'AM' : 'PM', h12 = h % 12 === 0 ? 12 : h % 12;
+        return h12 + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
+      }
+      function bothTimes(thaiMins) {
+        var india = thaiMins - (THAI_OFFSET - INDIA_OFFSET);
+        var note = india < 0 ? ' (previous day)' : '';
+        return fmt(thaiMins) + ' Thai time (' + fmt(india) + ' India time' + note + ')';
+      }
+      function dayNumberToday(n) {
+        // Whole days from trip start, using calendar dates in Thailand
+        var today = Date.UTC(n.y, n.m, n.d), start = Date.UTC(TRIP_YEAR, TRIP_MONTH, FIRST_DAY);
+        return Math.round((today - start) / 86400000) + 1; // 1 = first day of trip
+      }
+      function momentsFor(dayNum) {
+        var dayObj = itineraryData.find(function (x) { return x.day === dayNum; });
+        if (!dayObj) return [];
+        var list = dayObj.events.map(function (ev, i) { return { time: ev.time, title: ev.title, idx: i }; });
+        (extraMoments[dayNum] || []).forEach(function (x) { list.push({ time: x.time, title: x.title, idx: null }); });
+        list.forEach(function (x) { x.mins = toMins(x.time); });
+        return list.filter(function (x) { return x.mins !== null; }).sort(function (a, b) { return a.mins - b.mins; });
+      }
+      function findNext(n, dayNum) {
+        var today = momentsFor(dayNum).filter(function (x) { return x.mins >= n.mins; });
+        if (today.length) return { day: dayNum, when: 'today', item: today[0] };
+        var tomorrow = momentsFor(dayNum + 1);
+        if (tomorrow.length) return { day: dayNum + 1, when: 'tomorrow', item: tomorrow[0] };
+        return null;
+      }
+      function cityOf(dayNum) {
+        var o = itineraryData.find(function (x) { return x.day === dayNum; });
+        if (!o) return '';
+        return o.cityLabel === 'Return' ? 'Phuket · Heading home' : o.cityLabel;
+      }
+      function dateLabel(dayNum) {
+        var d = new Date(Date.UTC(TRIP_YEAR, TRIP_MONTH, FIRST_DAY + dayNum - 1));
+        return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+      }
+
+      var currentNext = null; // used to highlight the row in the itinerary
+
+      function nextBox(next) {
+        if (!next) return '';
+        var label = next.when === 'tomorrow' ? 'Next up · Tomorrow (Day ' + next.day + ')' : 'Next up';
+        return '<div class="ts-next"><div class="ts-label">⏭ ' + label + '</div>' +
+               '<div class="ts-title">' + next.item.title + '</div>' +
+               '<div class="ts-time">🕒 ' + bothTimes(next.item.mins) + '</div></div>';
+      }
+
+      function updateStatus() {
+        var box = document.getElementById('trip-status');
+        if (!box) return;
+        var n = thaiNow();
+        var dayNum = dayNumberToday(n);
+        var html = '';
+        currentNext = null;
+
+        if (dayNum < 1) {
+          var left = 1 - dayNum;
+          var head = left === 1 ? '✈️ Tomorrow! Thailand trip starts' : '🌴 ' + left + ' days to go!';
+          html = '<div class="ts-head">' + head + '</div>' +
+                 '<div class="ts-sub">Trip starts ' + dateLabel(1) + ' · Flight 6E 1065 lands in Bangkok at ' + bothTimes(18 * 60) + '</div>';
+        } else if (dayNum <= 7) {
+          var next = findNext(n, dayNum);
+          if (next && next.when === 'today') currentNext = next;
+          var lastFlightGone = dayNum === 7 && n.mins > toMins('12:35');
+          var head2 = dayNum === 1 && n.mins < 18 * 60 ? "🎉 Today's the day! Thailand trip begins"
+                    : lastFlightGone ? '🛫 Safe flight home!'
+                    : '📍 Day ' + dayNum + ' of 7 · ' + cityOf(dayNum);
+          html = '<div class="ts-head">' + head2 + '</div>' +
+                 '<div class="ts-sub">' + dateLabel(dayNum) + (lastFlightGone ? ' · See you soon 🙏' : '') + '</div>' +
+                 (lastFlightGone ? '' : nextBox(next));
+        } else {
+          html = '<div class="ts-head">🏡 Welcome home!</div>' +
+                 '<div class="ts-sub">Hope Thailand was wonderful 🙏</div>';
+        }
+        html += '<div class="ts-clock">Now: ' + bothTimes(n.mins) + '</div>';
+        box.innerHTML = html;
+        return dayNum;
+      }
+
+      function highlightNext() {
+        if (!currentNext || currentNext.item.idx === null) return;
+        document.querySelectorAll('.day-card').forEach(function (card) {
+          var badge = card.querySelector('.badge-day');
+          if (!badge || badge.textContent.trim().indexOf('DAY ' + currentNext.day + ' ') !== 0) return;
+          var row = card.querySelectorAll('.event-item')[currentNext.item.idx];
+          if (!row) return;
+          row.classList.add('is-next');
+          var body = row.querySelector('.event-body');
+          if (body && !body.querySelector('.next-flag')) {
+            body.insertAdjacentHTML('afterbegin', '<span class="next-flag">⏭ NEXT UP</span>');
+          }
+        });
+      }
+
+      // Re-apply the highlight whenever the itinerary is redrawn (filters, day chips)
+      var originalRender = renderItinerary;
+      renderItinerary = function () { originalRender(); highlightNext(); };
+
+      // On first open during the trip, jump straight to today's day
+      var dayNum = updateStatus();
+      if (dayNum >= 1 && dayNum <= 7) {
+        var pill = document.querySelectorAll('.day-pill')[dayNum]; // [0] is "Show All"
+        if (pill) selectSingleDay(String(dayNum), pill);
+        if (pill && pill.scrollIntoView) pill.scrollIntoView({ block: 'nearest', inline: 'center' });
+      } else {
+        renderItinerary();
+      }
+
+      // Keep it fresh while the page stays open
+      setInterval(function () {
+        var before = currentNext && currentNext.item.title;
+        updateStatus();
+        var after = currentNext && currentNext.item.title;
+        if (before !== after) renderItinerary();
+      }, 60000);
+    })();
   </script>
 
   <!-- Offline status badge: turns green once everything is saved on the phone -->

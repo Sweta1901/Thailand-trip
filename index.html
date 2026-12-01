@@ -131,40 +131,6 @@
   }
   .font-btn:active { transform: scale(0.95); }
 
-  /* Offline Save Banner */
-  .offline-banner {
-    margin: 0.75rem 0.75rem 0;
-    background: linear-gradient(135deg, #E6F2F5 0%, #FEF6E6 100%);
-    border: 1px solid rgba(15, 76, 92, 0.2);
-    border-radius: 1.25rem;
-    padding: 0.85rem 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-  .offline-banner-text {
-    font-size: 0.76rem;
-    line-height: 1.4;
-    color: var(--slate-rich);
-  }
-  .offline-banner-text strong { color: var(--teal-deep); }
-  .save-offline-btn {
-    shrink: 0;
-    flex-shrink: 0;
-    background: var(--teal-deep);
-    color: #ffffff;
-    border: none;
-    border-radius: 0.85rem;
-    padding: 0.55rem 0.85rem;
-    font-size: 0.75rem;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: 0 3px 8px rgba(15, 76, 92, 0.25);
-    white-space: nowrap;
-  }
-  .save-offline-btn:active { transform: scale(0.96); }
-
   /* Hero Section with Built-In Illustrated Resort Art + Optional Online Photo */
   .hero-card {
     position: relative;
@@ -677,27 +643,13 @@
         <span class="brand-title">Sawasdee Thailand</span>
       </div>
       <div class="top-actions">
-        <span id="offline-status-badge" class="offline-badge" title="Works without mobile data once opened">
-          ✓ Offline Ready
-        </span>
         <button id="font-toggle-btn" onclick="toggleFontSize()" class="font-btn" aria-label="Increase Text Size">
           A / A+
         </button>
       </div>
     </header>
 
-    <!-- No-Data / Offline Access Strip for Parents -->
-    <div class="offline-banner">
-      <div class="offline-banner-text">
-        <strong>No Roaming Data Needed:</strong> Open once on Wi-Fi or save to your phone to view anytime in Thailand without internet!
-        <div class="font-odia" style="color:#0F4C5C; margin-top:2px;">ବିନା ଇଣ୍ଟରନେଟ୍‌ରେ ଦେଖିବା ପାଇଁ ଥରେ Wi-Fi ରେ ଖୋଲନ୍ତୁ କିମ୍ବା ଫୋନ୍‌ରେ ସେଭ୍ କରନ୍ତୁ।</div>
-      </div>
-      <button onclick="downloadOfflineCopy()" class="save-offline-btn">
-        ⬇ Save Copy
-      </button>
-    </div>
-
-    <!-- Tropical Resort Hero Banner (Works 100% Offline with Rich Gradient + Lotus SVG) -->
+    <!-- Tropical Resort Hero Banner -->
     <section class="hero-card">
       <img
         src="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1000&q=80"
@@ -1116,55 +1068,7 @@
 
   <script>
     // =========================================================================
-    // 1. BULLETPROOF OFFLINE STORAGE & ONE-TAP DOWNLOAD
-    // Saves the clean page HTML into localStorage + supports offline file save
-    // =========================================================================
-    const INITIAL_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-
-    try {
-      localStorage.setItem('sawasdee_thailand_cached_page_v2', INITIAL_HTML_SNAPSHOT);
-    } catch (e) {}
-
-    // Update online/offline badge dynamically
-    function updateConnectivityBadge() {
-      const badge = document.getElementById('offline-status-badge');
-      if (!badge) return;
-      if (navigator.onLine === false) {
-        badge.textContent = '✈ Offline Mode';
-        badge.style.background = '#FEF3C7';
-        badge.style.color = '#92400E';
-        badge.style.borderColor = '#FCD34D';
-      } else {
-        badge.textContent = '✓ Offline Ready';
-        badge.style.background = '#DCFCE7';
-        badge.style.color = '#166534';
-        badge.style.borderColor = '#86EFAC';
-      }
-    }
-    window.addEventListener('online', updateConnectivityBadge);
-    window.addEventListener('offline', updateConnectivityBadge);
-    updateConnectivityBadge();
-
-    // One-Tap "Save Offline Copy" Button (Uses clean un-mutated HTML snapshot)
-    function downloadOfflineCopy() {
-      try {
-        const blob = new Blob([INITIAL_HTML_SNAPSHOT], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'Sawasdee_Thailand_Offline_Guide.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('✓ Saved! Open in Chrome or Safari anytime');
-      } catch (e) {
-        showToast('Tap browser menu → Add to Home Screen');
-      }
-    }
-
-    // =========================================================================
-    // 2. COMPLETE 7-DAY THAILAND ITINERARY (ENGLISH + ODIA)
+    // 1. COMPLETE 7-DAY THAILAND ITINERARY (ENGLISH + ODIA)
     // =========================================================================
     const itineraryData = [
       {

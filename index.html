@@ -1779,13 +1779,30 @@
         renderItinerary();
       }
 
-      // Keep it fresh while the page stays open
-      setInterval(function () {
+      // Keep it fresh while the page stays open.
+      // Phones pause timers when the screen locks or another app is open,
+      // so also refresh the moment the page comes back into view.
+      var shownDay = dayNum;
+      function refresh() {
         var before = currentNext && currentNext.item.title;
-        updateStatus();
+        var nowDay = updateStatus();
         var after = currentNext && currentNext.item.title;
+        if (nowDay !== shownDay) {
+          // The date changed while the page was open: jump to the new day
+          shownDay = nowDay;
+          var p = document.querySelectorAll('.day-pill')[nowDay];
+          if (nowDay >= 1 && nowDay <= 7 && p) { selectSingleDay(String(nowDay), p); return; }
+          renderItinerary();
+          return;
+        }
         if (before !== after) renderItinerary();
-      }, 60000);
+      }
+      setInterval(refresh, 10000);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') refresh();
+      });
+      window.addEventListener('focus', refresh);
+      window.addEventListener('pageshow', refresh);
     })();
   </script>
 
